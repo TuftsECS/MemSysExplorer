@@ -26,7 +26,7 @@
 #include <charconv>
 #include <cstdlib>
 #include <algorithm>
-#include <optional>
+#include <cstddef>
 
 namespace mse::unit {
 
@@ -469,10 +469,22 @@ public:
     // The unit is placed directly aginst the number
     // No exponent is shown for exponents of 1
 
-    std::string toString(int precision = 3, bool scaleUnit = true) const {
+    std::string toString(int precision = 3, bool scaleUnit = true, std::chars_format format = std::chars_format::fixed) const {
         if (_value == 0) {
             return "0" + unitString();
         }
+
+        // The printed number in format with precision digits
+        auto formatNumber = [precision, format](UnitValueType number) {
+            switch (format) {
+                case std::chars_format::scientific:
+                    return std::format("{:.{}e}", number, precision);
+                case std::chars_format::general:
+                    return std::format("{:.{}g}", number, precision);
+                default:
+                    return std::format("{:.{}f}", number, precision);
+            }
+        };
 
         UnitValueType v = _value;
         std::string scale;
@@ -516,7 +528,7 @@ public:
                 if (index >= 0) {
                     // Move to the next prefix when rounding pushes the printed number up to the window
                     int nextIndex = exponent > 0 ? index + 1 : index - 1;
-                    std::string rounded = std::format("{:.{}f}", std::abs(scaledValue(index)), precision);
+                    std::string rounded = formatNumber(std::abs(scaledValue(index)));
                     UnitValueType roundedValue = 0;
                     std::from_chars(rounded.data(), rounded.data() + rounded.size(), roundedValue);
                     if (roundedValue >= window && nextIndex >= 0 && nextIndex <= lastScale) {
@@ -529,7 +541,7 @@ public:
             }
         }
 
-        return std::format("{:.{}f}", v, precision) + scale + unitString();
+        return formatNumber(v) + scale + unitString();
     }
 
     //==================================================
@@ -570,11 +582,19 @@ public:
     }
 };
 
-// Custom stream insertion operator to print units naturally
+// Custom stream insertion operator to print units naturally with toString
+// Follows the stream's precision and floating point format
 template<typename... Ts>
 inline std::ostream& operator<<(std::ostream& stream, Unit<Ts...> u) {
-    stream << u.toString(stream.precision());
-    return stream;
+    std::ios_base::fmtflags floatField = stream.flags() & std::ios_base::floatfield;
+    std::chars_format format = std::chars_format::general;
+    if (floatField == std::ios_base::fixed) {
+        format = std::chars_format::fixed;
+    } else if (floatField == std::ios_base::scientific) {
+        format = std::chars_format::scientific;
+    }
+
+    return stream << u.toString(static_cast<int>(stream.precision()), true, format);
 }
 
 //==================================================
@@ -1175,26 +1195,64 @@ constexpr Bytes operator""_TB(unsigned long long int value) noexcept {
 } // namespace mse::unit
 
 // Lets std::format print unit values the same way toString does
-// The only format spec accepted is a precision passed on to toString, so "{:.1}" prints like "40.0ns"
+// [[fill]align][width][.precision][type]
 template <typename... Ts>
 struct std::formatter<mse::unit::Unit<Ts...>> {
-    std::optional<int> precision;
+    char fill = ' ';
+    char align = '>';
+    std::size_t width = 0;
+    int precision = 3;
+    std::chars_format numberFormat = std::chars_format::fixed;
 
     constexpr auto parse(std::format_parse_context& context) {
         auto it = context.begin();
-        if (it != context.end() && *it == '.') {
+        auto end = context.end();
+
+        auto isAlign = [](char c) { return c == '<' || c == '>' || c == '^'; };
+        auto isDigit = [](char c) { return c >= '0' && c <= '9'; };
+
+        if (it != end && *it != '}' && it + 1 != end && isAlign(*(it + 1))) {
+            fill = *it;
+            align = *(it + 1);
+            it += 2;
+        } else if (it != end && isAlign(*it)) {
+            align = *it;
             ++it;
-            int digits = 0;
-            precision = 0;
-            for (; it != context.end() && *it >= '0' && *it <= '9'; ++it, ++digits) {
-                precision = *precision * 10 + (*it - '0');
+        }
+
+        if (it != end && isDigit(*it)) {
+            if (*it == '0') {
+                throw std::format_error("Unit format spec has no zero padding, use a fill like {:0>10}");
             }
-            if (digits == 0) {
-                throw std::format_error("Unit format precision needs digits after the dot");
+            for (; it != end && isDigit(*it); ++it) {
+                width = width * 10 + (*it - '0');
             }
         }
-        if (it != context.end() && *it != '}') {
-            throw std::format_error("Unit format spec only accepts a precision like {:.2}");
+
+        if (it != end && *it == '.') {
+            ++it;
+            if (it == end || !isDigit(*it)) {
+                throw std::format_error("Unit format precision needs digits after the dot");
+            }
+            precision = 0;
+            for (; it != end && isDigit(*it); ++it) {
+                precision = precision * 10 + (*it - '0');
+            }
+        }
+
+        if (it != end && *it == 'f') {
+            numberFormat = std::chars_format::fixed;
+            ++it;
+        } else if (it != end && *it == 'e') {
+            numberFormat = std::chars_format::scientific;
+            ++it;
+        } else if (it != end && *it == 'g') {
+            numberFormat = std::chars_format::general;
+            ++it;
+        }
+
+        if (it != end && *it != '}') {
+            throw std::format_error("Unit format spec is [[fill]align][width][.precision][f|e|g], like {:>12.2f}");
         }
 
         return it;
@@ -1202,8 +1260,14 @@ struct std::formatter<mse::unit::Unit<Ts...>> {
 
     template <typename Context>
     auto format(const mse::unit::Unit<Ts...>& value, Context& context) const {
-        std::string text = precision ? value.toString(*precision) : value.toString();
-        return std::ranges::copy(text, context.out()).out;
+        std::string text = value.toString(precision, true, numberFormat);
+        std::size_t padding = width > text.size() ? width - text.size() : 0;
+        std::size_t before = align == '>' ? padding : align == '^' ? padding / 2 : 0;
+
+        auto out = std::fill_n(context.out(), before, fill);
+        out = std::ranges::copy(text, out).out;
+
+        return std::fill_n(out, padding - before, fill);
     }
 };
 
