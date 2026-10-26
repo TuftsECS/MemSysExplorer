@@ -2,7 +2,7 @@
 # "Fully-CMOS Multi-Level Embedded Non-Volatile Memory Devices With Reliable Long-Term Retention
 # for Efficient Storage of Neural Network Weights", S. Ma et al., IEEE Electron Device Letters, 2019
 
-Cell Type: MLCCTT
+Cell Type: CTT
 
 Cell Area: 8 feat^2
 Cell Aspect Ratio: 2

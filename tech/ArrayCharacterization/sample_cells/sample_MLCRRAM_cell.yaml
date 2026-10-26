@@ -2,7 +2,9 @@
 # "Improved multi-level control of RRAM using pulse-train programming", Zhao et. al., VLSI 2014
 
 # Basic Cell Properties
-Cell Type: MLCRRAM
+Cell Type: memristor
+Multi Level:
+  Levels: 4
 Cell Area: 4 feat^2
 Cell Aspect Ratio: 1
 
