@@ -179,9 +179,11 @@ void MemCell::ReadCellFromFile(const std::string& inputFile)
         fill(std::type_identity<Second>{}, "Flash.Program.Time", flashProgramTime);
         fill(number, "Flash.Gate Coupling Ratio", gateCouplingRatio);
 
-        // MLC specific
-        fill(std::type_identity<int>{}, "Multi Level.Sense Amp Fingers", nFingers);
-        fill(number, "Multi Level.Levels", nLvl);
+        // The multi-level cells read their levels and sense amp fingers themselves
+        int fingers = 0;
+        fill(std::type_identity<int>{}, "Multi Level.Sense Amp Fingers", fingers);
+        double levels = 0;
+        fill(number, "Multi Level.Levels", levels);
 
         // Warns about keys no cell reads, like those of the older cell file layout
         file.verifyStrictAccess();
