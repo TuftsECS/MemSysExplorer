@@ -33,6 +33,15 @@ Memory array characterization in MemSysExplorer is performed using an extended v
         - The 10 nm node is calibrated to IRDS 2016 as in [Neurosim](https://github.com/neurosim/DNN_NeuroSim_V1.4)
         - Silicon Technology nodes below 10 nm are calibrated to IRDS 2021 as in [Neurosim](https://github.com/neurosim/DNN_NeuroSim_V1.4)
         - Examples of beyond silicon transistor technologies for eDRAM such as indium-gallium-zinc-oxide transistors with gate length 45nm and carbon nanotube field effect transistors with gate length 22nm are calibrated to experimental data as in [333-eDRAM](https://ieeexplore.ieee.org/document/11132950)
+- **Component Hierarchy**
+    - Memory arrays are modeled as a tree of components that each calculate their own dimensions, timing and power
+    - The component tree is printed with the results, leaving out components whose values are all zero and merging siblings with the same name (`-u` prints every component and `-f` prints each value on one line under its full path)
+- **Custom Memory Cells**
+    - Memory cells are defined as C++ classes that read their own parameters and model their own operations
+    - New cells can be added with minimal changes to the rest of the program (see [Adding a Custom Cell](#adding-a-custom-cell))
+- **YAML Inputs and Outputs**
+    - Configuration and cell files are written in YAML, and physical values in cell files are given with units and SI prefixes (e.g., `500 aF`, `10 mV`)
+    - Results are also written to `<OutputDirectory><OutputFilePrefix>.yaml`, where `OutputDirectory` defaults to `results/`
 - **Bit Cell Configurations**
     - Each configuration references a sample cell calibrated to physical layouts from literature and specifications from industry. For SRAM and eDRAM, the following references were used:
         1. Barth, John, et al. "A 500 MHz random cycle, 1.5 ns latency, SOI embedded DRAM macro featuring a three-transistor micro sense amplifier." IEEE Journal of Solid-State Circuits 43.1 (2008): 86-95.
@@ -46,69 +55,85 @@ Memory array characterization in MemSysExplorer is performed using an extended v
 
 
 ## Compilation
-**MemSysExplorer** is programmed in GNU C++. It can be compiled on both Unix-like OSes and Microsoft Windows. Under Linux, the tool can be built using `make`. 
+**MemSysExplorer** is written in C++23. It can be compiled on both Unix-like OSes and Microsoft Windows. A Makefile is provided for automatic building with the `make` tool.
 ```
 make
 ```
-Running `make` will automatically set the required compiler flags.
+Running `make` will automatically set the required compiler flags. A separate target `openmp` can be built to enable OpenMP multithreading.
+```
+make openmp
+```
+The `openmp` and `debug` targets rebuild everything with their own flags. Run `make clean` before going back to the default build, since `make` alone keeps an existing binary.
 
 
 ## Running Simulations
 Example configuration files are provided in the sample_configs folder. Each configuration in sample_configs references a cell in the sample_cells folder. Each sample cell has been calibrated to published physical memory cell layouts/specifications from academia & industry. Run Simulations using the following command:
 
 ```
-./msxac sample_configs/<chosen_config>.cfg
+./msxac sample_configs/<chosen_config>.yaml
 ```
+For example, `./msxac sample_configs/sample_srams/samplesram_22nm.yaml`. Running `./msxac -h` lists the options.
+
+## Adding a Custom Cell
+Memory cells are defined in `include/cell`. Each cell is a class derived from `mse::cell::MemoryCell` with
+- a `Parameters` type derived from `mse::cell::MemoryCellParameters` that reads the cell parameters from the cell file, and a constructor that takes it
+- a static `name` that is compared with `Cell Type` in the cell file
+- `parameters()` to return the cell's `Parameters`
+- `properties()` to describe how the cell is accessed, such as whether it needs refresh or is stacked over the peripherals
+- `topology()` to describe the devices connected to each wordline and bitline for capacitance and leakage
+- `timing()` and `power()` to give the latency and energy of each cell operation
+
+`Sram6t.hpp` and `Edram3t.hpp` can be used as examples. New cells are added to the program by including the header in `include/cell/types.hpp` and adding the class to `MemoryCellList`. The cell types used by the rest of the program are built from this list at compile time, so a cell file using the new `Cell Type` can be run without any other changes. The legacy cell reader in `src/MemCell.cpp` still checks that every key in the cell file is read, so keys only the new cell uses should be added there too, or each one is warned about as not accessed.
+
 ## Example for 333-eDRAM
-In addition to the configuration existing configuration parameters in NVSIM, MemSysExplorer adds the following additional parameters for 3T-eDRAMs.
+In addition to the existing configuration parameters in NVSim, MemSysExplorer adds the following parameters for 3T-eDRAMs.
 
 ```
--MemoryCellInputFile: sample_cells/sample_edram3t_333/sample_eDRAM3T_333eDRAM.cell
+MemoryCellInputFile: sample_cells/sample_edram3t_333/sample_eDRAM3T_333eDRAM_cell.yaml
 
--ProcessNode: 7
--DeviceRoadmap: LOP
+ProcessNode: 7
+DeviceRoadmap: LOP
 
--ProcessNodeR: 22
--DeviceRoadmapR: CNT
+ProcessNodeR: 22
+DeviceRoadmapR: CNT
 
--ProcessNodeW: 45
--DeviceRoadmapW: IGZO
-
+ProcessNodeW: 45
+DeviceRoadmapW: IGZO
 ```
 
 Where `ProcessNode` is the process node of the peripherals, `ProcessNodeR` is the process node of the eDRAM cell read path, and `ProcessNodeW` is the process node of the eDRAM cell write path. In the example above, we are using 7 nm peripherals, CNFETs for the read path and IGZO FETs for the write path. The `MemoryCellInputFile` selects the parameters for the memory cell configuration. For example,
 ```
--MemCellType: eDRAM3T333
+Cell Type: eDRAM3T333
 
--CellArea (F^2): 387.76
--CellAspectRatio: 1.06
+Cell Area: 387.76 feat^2
+Cell Aspect Ratio: 1.06
 
--ReadMode: voltage
+Read:
+  Mode: voltage
 
--AccessType: CMOS
--AccessCMOSWidth (F): 1.64
--AccessCMOSWidthR (F): 3.6
+Access:
+  Type: CMOS
+  Width: 1.64
+  Read Width: 3.6
 
--DRAMCellCapacitance (F): 0.5e-15
--ResetVoltage (V): vdd
--SetVoltage (V): vdd
+Storage:
+  Capacitance: 500 aF
+  Max Node Drop: 0.2 V
+  Retention Time: 501 us
 
--MinSenseVoltage (mV): 10
--MaxStorageNodeDrop (V): 0.1
-
--RetentionTime (us): 501
+Min Sense Voltage: 10 mV
 ```
 
-In NVSim, the feature size, is equal to the process node. For example the feature size is 7 nm at the 7 nm node. The feature size for the `CellArea` parameter is equal to the feature size of the peripherals. The read path (`AccessCMOSWidthR`) and write path (`AccessCMOSWidth`) transistor widths are calculated using the feature size of the technology for those transistors. For example, 1.64 $\times$ 45 nm for IGZO and 3.6 $\times$ 22 nm for CNFET. At 14 nm and below the same fields are a **fin count** (a nanosheet-stack count below 3 nm): `AccessCMOSWidth: 1` and `AccessCMOSWidthR: 2` at 7 nm are a one-fin write device and a two-fin read device, and `SRAMCellNMOSWidth`, `SRAMCellPMOSWidth` and the 1T access device follow the same rule, so 7 nm SRAM and 7 nm eDRAM cells are sized the same way. `DRAMCellCapacitance` specifies the capacitance of the storage node used in retention time calculations. `MinSenseVoltage` specifies the minimum voltage required for the sense amplifier to detect the correct voltage level.`MaxStorageNodeDrop` specifies the maximum voltage drop in storage node voltage before data loss. For 3T eDRAMs, it is desirable to have a small storage node voltage drop to maintain read speed, since the read speed is a function of the storage node voltage. 
+In NVSim, the feature size is equal to the process node. For example the feature size is 7 nm at the 7 nm node. The feature size for `Cell Area` is equal to the feature size of the peripherals. The read path (`Access.Read Width`) and write path (`Access.Width`) transistor widths are calculated using the feature size of the technology for those transistors. For example, 1.64 $\times$ 45 nm for IGZO and 3.6 $\times$ 22 nm for CNFET. At 14 nm and below the same fields are a **fin count** (a nanosheet-stack count below 3 nm): `Access.Width: 1` and `Access.Read Width: 2` at 7 nm are a one-fin write device and a two-fin read device, and the SRAM widths (`Inverter.Nmos Width`, `Inverter.Pmos Width`, `Access.Width`) and the 1T access device follow the same rule, so 7 nm SRAM and 7 nm eDRAM cells are sized the same way. `Storage.Capacitance` specifies the capacitance of the storage node used in retention time calculations. `Min Sense Voltage` specifies the minimum voltage required for the sense amplifier to detect the correct voltage level. `Storage.Max Node Drop` specifies the maximum voltage drop in storage node voltage before data loss. For 3T eDRAMs, it is desirable to have a small storage node voltage drop to maintain read speed, since the read speed is a function of the storage node voltage. 
 
-When retention time is given using the `RetentionTime` flag, MemSysExplorer uses this value directly. If `RetentionTime` is not provided, MemSysExplorer calculated nominal retention time using C $\times$ $\Delta$ V / Ioff, where C is the storage node capacitance, $\Delta$ V is the maximum storage node drop, and Ioff is the subthreshold leakage of the write path transistor. Process variations can be studied using [msxfi](../msxFI). 
+When retention time is given using `Storage.Retention Time`, MemSysExplorer uses this value directly. If it is not provided, MemSysExplorer calculates the nominal retention time using C $\times$ $\Delta$ V / Ioff, where C is the storage node capacitance, $\Delta$ V is the maximum storage node drop, and Ioff is the subthreshold leakage of the write path transistor. Process variations can be studied using [msxfi](../msxFI). 
 
 For memories that use monolithic 3D integration (e.g., 333-eDRAM), where the memory cells are fabricated above the silicon peripherals, the decoders and write drivers sit under the cell array and add width or height only where they do not fit within it; the pitch-matched precharger, sense amps and muxes stay next to the cell array.
 
 
 ## Authors
 
-David Kong, Zihan Zhang and Madi Gudin
+David Kong, Zihan Zhang, Madi Gudin, and Connor Bremner
 
 ## Contributing
 
