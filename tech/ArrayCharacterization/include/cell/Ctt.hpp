@@ -14,8 +14,7 @@ namespace mse::cell {
 struct CttParameters final : MemoryCellParameters {
     std::reference_wrapper<const Technology> tech;
 
-    ScalarParameter<std::string> readModeName{"Read.Mode", "", std::string("voltage")};
-    bool readMode; // true = voltage sensing, false = current sensing
+    Parameter<OperationMode> readMode{"Read.Mode", OperationMode::Voltage};
 
     unit::Feature cellNmosGateWidth;
     unit::Feature transistorRegionHeight;
@@ -23,8 +22,7 @@ struct CttParameters final : MemoryCellParameters {
     CttParameters(YamlInputFile& file) : MemoryCellParameters(file), tech(gTech) {
         using namespace mse::unit;
 
-        fillParameter(readModeName);
-        readMode = readModeName.value() == "voltage";
+        file.fill(readMode);
 
         cellNmosGateWidth = (gTech.featureSizeInNano <= 14) ? 2_feat : 1_feat; // Minimum size transistor
         transistorRegionHeight = cellWidth;
@@ -35,7 +33,7 @@ struct CttProperties final : MemoryCellProperties {
     CttProperties(const CttParameters& parameters) {
         using namespace mse::unit;
 
-        sensingMethod = parameters.readMode ? SenseMethod::Voltage : SenseMethod::Current;
+        sensingMethod = parameters.readMode;
         sensingVoltage = parameters.minSenseVoltage;
         prechargeVoltage = gTech.vdd * 0.5;
 

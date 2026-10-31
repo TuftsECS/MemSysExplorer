@@ -23,36 +23,25 @@ namespace mse::cell {
 
 //==================================================
 // Parameters every cell reads from its cell file
-// Derived parameters add the keys of their own cell type and fill them with fillParameter
+// Derived parameters add the keys of their own cell type and fill them from the same file
 
 class MemoryCellParameters {
 public:
 
-    ScalarParameter<double> area{"Area", "", 0.0}; // Unit: F^2
-    ScalarParameter<double> aspectRatio{"AspectRatio", "", 0.0}; // Height over width
-    ScalarParameter<unit::Volt> minSenseVoltage{"MinSenseVoltage", "", unit::Volt(0.08)};
+    Parameter<unit::FeatureExp<2>> area{"Cell Area", unit::FeatureExp<2>(0)};
+    Parameter<unit::Number> aspectRatio{"Cell Aspect Ratio", 0.0}; // Height over width
+    Parameter<unit::Volt> minSenseVoltage{"Min Sense Voltage", unit::Volt(0.08)};
 
     unit::Feature cellWidth;
     unit::Feature cellHeight;
 
-    MemoryCellParameters(YamlInputFile& inputFile) : _inputFile(inputFile) {
-        fillParameter(area, aspectRatio, minSenseVoltage);
+    MemoryCellParameters(YamlInputFile& file) {
+        file.fill(area, aspectRatio, minSenseVoltage);
         if (aspectRatio.value() != 0) {
-            cellHeight = unit::Feature(std::sqrt(area.value() * aspectRatio.value()));
-            cellWidth = unit::Feature(std::sqrt(area.value() / aspectRatio.value()));
+            cellHeight = unit::Feature(std::sqrt(area.value().value() * aspectRatio.value()));
+            cellWidth = unit::Feature(std::sqrt(area.value().value() / aspectRatio.value()));
         }
     }
-
-protected:
-
-    template <typename... Ts>
-    bool fillParameter(Ts&... parameters) const noexcept {
-        return _inputFile.get().fillParameter(parameters...);
-    }
-
-private:
-
-    std::reference_wrapper<YamlInputFile> _inputFile;
 };
 
 //==================================================
@@ -61,12 +50,7 @@ private:
 // Each cell should have its own MemoryCellProperties dervied type and assign these values
 
 struct MemoryCellProperties { // TODO expand properties
-    enum class SenseMethod {
-        Voltage,
-        Current
-    };
-
-    SenseMethod sensingMethod = SenseMethod::Voltage;
+    OperationMode sensingMethod = OperationMode::Voltage;
     unit::Volt sensingVoltage;
     unit::Volt prechargeVoltage;
 

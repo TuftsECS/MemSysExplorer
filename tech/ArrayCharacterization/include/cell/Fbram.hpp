@@ -12,23 +12,23 @@
 namespace mse::cell {
 
 struct FbramParameters final : ResistiveCellParameters {
-    ScalarParameter<unit::Feature> soiDeviceWidth{"FloatingBody.Width", "", unit::Feature(0)};
-    ScalarParameter<unit::Number> gateOxideThicknessFactor{"FloatingBody.GateOxideThicknessFactor", "", 2.0}; // Thicker than a usual SOI device
+    Parameter<unit::Feature> soiDeviceWidth{"Floating Body.Width", unit::Feature(0)};
+    Parameter<unit::Number> gateOxideThicknessFactor{"Floating Body.Gate Oxide Thickness Factor", 2.0}; // Thicker than a usual SOI device
 
     FbramParameters(YamlInputFile& file) : ResistiveCellParameters(file) {
         using namespace mse::unit;
 
-        fillParameter(soiDeviceWidth, gateOxideThicknessFactor);
+        file.fill(soiDeviceWidth, gateOxideThicknessFactor);
         soiDeviceWidth.value() *= ((gTech.featureSizeInNano <= 14) ? 2.0 : 1.0);
 
         // The floating body device is driven with both the write voltage and current
         if (resetEnergy.value() == Joule(0)) {
-            resetEnergy.value() = resetMode
+            resetEnergy.value() = resetMode.value() == OperationMode::Voltage
                 ? Joule(std::fabs(resetVoltage.value().value()) * std::fabs(resetCurrent.value().value()) * resetPulse.value().value())
                 : currentPulseEnergy(resetVoltage.value() == Volt(0), resetVoltage, resetCurrent, resetPulse);
         }
         if (setEnergy.value() == Joule(0)) {
-            setEnergy.value() = setMode
+            setEnergy.value() = setMode.value() == OperationMode::Voltage
                 ? Joule(std::fabs(setVoltage.value().value()) * std::fabs(setCurrent.value().value()) * setPulse.value().value())
                 : currentPulseEnergy(resetVoltage.value() == Volt(0), setVoltage, setCurrent, setPulse);
         }

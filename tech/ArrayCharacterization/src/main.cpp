@@ -299,7 +299,7 @@ int main(int argc, char* argv[])
 	applyConstraint();
 
 	mse::YamlInputFile cellYamlFile(gInputParameter.fileMemCell);
-	mse::cell::MemoryCellFactory<>::create(cellYamlFile, "MemCellType", mse::component::SubArray::cell);
+	mse::cell::MemoryCellFactory<>::create(cellYamlFile, "Cell Type", mse::component::SubArray::cell);
 
 	int numRowMat, numColumnMat, numActiveMatPerRow, numActiveMatPerColumn;
 	int numRowSubarray, numColumnSubarray, numActiveSubarrayPerRow, numActiveSubarrayPerColumn;

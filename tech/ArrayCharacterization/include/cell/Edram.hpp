@@ -12,13 +12,13 @@ namespace mse::cell {
 struct EdramParameters final : MemoryCellParameters {
     std::reference_wrapper<const Technology> tech;
 
-    ScalarParameter<unit::Feature> accessNmosGateWidth{"Access.Width", "", unit::Feature(0)};
-    ScalarParameter<unit::Farad> internalCapacitance{"Storage.Capacitance", "", unit::Farad(0)};
+    Parameter<unit::Feature> accessNmosGateWidth{"Access.Width", unit::Feature(0)};
+    Parameter<unit::Farad> internalCapacitance{"Storage.Capacitance", unit::Farad(0)};
 
     unit::Feature transistorRegionHeight;
 
     EdramParameters(YamlInputFile& file) : MemoryCellParameters(file), tech(gTech) {
-        fillParameter(accessNmosGateWidth, internalCapacitance);
+        file.fill(accessNmosGateWidth, internalCapacitance);
 
         unit::Number featureScale = (tech.get().featureSizeInNano <= 14 ? 2 : 1);
         accessNmosGateWidth.value() *= featureScale;
@@ -37,7 +37,7 @@ public:
     EdramProperties(const EdramParameters& parameters) : _minSenseVoltage(parameters.minSenseVoltage) {
         using namespace mse::unit;
 
-        sensingMethod = SenseMethod::Voltage;
+        sensingMethod = OperationMode::Voltage;
 		//sensingVoltage = Volt(gTech.vdd) / 2.0 * (parameters.internalCapacitance / (parameters.internalCapacitance + parameters.capBitline));
         sensingVoltage = 0_V; // TODO unused
         prechargeVoltage = gTech.vdd * 0.5;

@@ -56,8 +56,8 @@ void MemCell::ReadCellFromFile(const std::string& inputFile)
 
         // Fills a field from a key when the key is in the file, with unit values converted to base units
         const auto fill = [&file] <typename T, typename Field> (std::type_identity<T>, const std::string& key, Field& field) {
-            mse::ScalarParameter<T> parameter{key, "", T(field)};
-            if (!file.fillParameter(parameter)) {
+            mse::Parameter<T> parameter{key, T(field)};
+            if (!file.fill(parameter)) {
                 return false;
             }
             if constexpr (std::is_arithmetic_v<Field> && !std::is_arithmetic_v<T>) {
@@ -71,36 +71,36 @@ void MemCell::ReadCellFromFile(const std::string& inputFile)
         const auto number = std::type_identity<double>{};
 
         // Basic Cell Properties
-        fill(std::type_identity<MemCellType>{}, "MemCellType", memCellType);
-        fill(std::type_identity<int>{}, "ProcessNode", processNode);
-        fill(number, "Area", area);
-        if (fill(number, "AspectRatio", aspectRatio)) {
+        fill(std::type_identity<MemCellType>{}, "Cell Type", memCellType);
+        fill(std::type_identity<int>{}, "Cell Process Node", processNode);
+        fill(std::type_identity<FeatureExp<2>>{}, "Cell Area", area);
+        if (fill(number, "Cell Aspect Ratio", aspectRatio)) {
             heightInFeatureSize = sqrt(area * aspectRatio);
             widthInFeatureSize = sqrt(area / aspectRatio);
         }
 
         // Resistance Values
-        if (fill(std::type_identity<Ohm>{}, "Resistance.On", resistanceOn)) {
+        if (fill(std::type_identity<Ohm>{}, "Resistance.On.Read Voltage", resistanceOn)) {
             resistanceOnAtReadVoltage = resistanceOn;
         }
-        if (fill(std::type_identity<Ohm>{}, "Resistance.Off", resistanceOff)) {
+        if (fill(std::type_identity<Ohm>{}, "Resistance.Off.Read Voltage", resistanceOff)) {
             resistanceOffAtReadVoltage = resistanceOff;
         }
-        fill(std::type_identity<Ohm>{}, "Resistance.OnAtSetVoltage", resistanceOnAtSetVoltage);
-        fill(std::type_identity<Ohm>{}, "Resistance.OffAtSetVoltage", resistanceOffAtSetVoltage);
-        fill(std::type_identity<Ohm>{}, "Resistance.OnAtResetVoltage", resistanceOnAtResetVoltage);
-        fill(std::type_identity<Ohm>{}, "Resistance.OffAtResetVoltage", resistanceOffAtResetVoltage);
-        fill(std::type_identity<Ohm>{}, "Resistance.OnAtHalfReadVoltage", resistanceOnAtHalfReadVoltage);
-        fill(std::type_identity<Ohm>{}, "Resistance.OffAtHalfReadVoltage", resistanceOffAtHalfReadVoltage);
-        fill(std::type_identity<Ohm>{}, "Resistance.OnAtHalfResetVoltage", resistanceOnAtHalfResetVoltage);
+        fill(std::type_identity<Ohm>{}, "Resistance.On.Set Voltage", resistanceOnAtSetVoltage);
+        fill(std::type_identity<Ohm>{}, "Resistance.Off.Set Voltage", resistanceOffAtSetVoltage);
+        fill(std::type_identity<Ohm>{}, "Resistance.On.Reset Voltage", resistanceOnAtResetVoltage);
+        fill(std::type_identity<Ohm>{}, "Resistance.Off.Reset Voltage", resistanceOffAtResetVoltage);
+        fill(std::type_identity<Ohm>{}, "Resistance.On.Half Read Voltage", resistanceOnAtHalfReadVoltage);
+        fill(std::type_identity<Ohm>{}, "Resistance.Off.Half Read Voltage", resistanceOffAtHalfReadVoltage);
+        fill(std::type_identity<Ohm>{}, "Resistance.On.Half Reset Voltage", resistanceOnAtHalfResetVoltage);
 
         // Capacitance
         fill(std::type_identity<Farad>{}, "Capacitance.On", capacitanceOn);
         fill(std::type_identity<Farad>{}, "Capacitance.Off", capacitanceOff);
 
         // Floating body
-        fill(number, "FloatingBody.GateOxideThicknessFactor", gateOxThicknessFactor);
-        fill(std::type_identity<Feature>{}, "FloatingBody.Width", widthSOIDevice);
+        fill(number, "Floating Body.Gate Oxide Thickness Factor", gateOxThicknessFactor);
+        fill(std::type_identity<Feature>{}, "Floating Body.Width", widthSOIDevice);
 
         // Read Operation
         std::string mode;
@@ -111,9 +111,9 @@ void MemCell::ReadCellFromFile(const std::string& inputFile)
         fill(std::type_identity<Ampere>{}, "Read.Current", readCurrent);
         fill(std::type_identity<Watt>{}, "Read.Power", readPower);
 
-        fill(number, "WordlineBoostRatio", wordlineBoostRatio);
-        fill(std::type_identity<Volt>{}, "MinSenseVoltage", minSenseVoltage);
-        fill(std::type_identity<Volt>{}, "Storage.MaxNodeDrop", maxStorageNodeDrop);
+        fill(number, "Wordline Boost Ratio", wordlineBoostRatio);
+        fill(std::type_identity<Volt>{}, "Min Sense Voltage", minSenseVoltage);
+        fill(std::type_identity<Volt>{}, "Storage.Max Node Drop", maxStorageNodeDrop);
 
         // Reset Operation
         if (fill(std::type_identity<std::string>{}, "Reset.Mode", mode)) {
@@ -143,18 +143,18 @@ void MemCell::ReadCellFromFile(const std::string& inputFile)
                 widthAccessCMOS = width;
             }
         }
-        if (fill(std::type_identity<Feature>{}, "Access.ReadWidth", width)) {
+        if (fill(std::type_identity<Feature>{}, "Access.Read Width", width)) {
             if (accessType != CMOS_access) {
                 std::cout << "Warning: CMOS width R ignored (not CMOS-accessed)" << std::endl;
             } else {
                 widthAccessCMOSR = width;
             }
         }
-        fill(std::type_identity<Volt>{}, "Access.VoltageDrop", voltageDropAccessDevice);
-        fill(std::type_identity<Ampere>{}, "Access.LeakageCurrent", leakageCurrentAccessDevice);
+        fill(std::type_identity<Volt>{}, "Access.Voltage Drop", voltageDropAccessDevice);
+        fill(std::type_identity<Ampere>{}, "Access.Leakage Current", leakageCurrentAccessDevice);
 
         // Additional Properties
-        fill(std::type_identity<bool>{}, "ReadFloating", readFloating);
+        fill(std::type_identity<bool>{}, "Read Floating", readFloating);
 
         // DRAM specific
         const bool dramCell = memCellType == DRAM || memCellType == eDRAM || memCellType == eDRAM3T || memCellType == eDRAM3T333;
@@ -167,7 +167,7 @@ void MemCell::ReadCellFromFile(const std::string& inputFile)
             }
         }
         double retention = 0;
-        if (fill(std::type_identity<Second>{}, "Storage.RetentionTime", retention)) {
+        if (fill(std::type_identity<Second>{}, "Storage.Retention Time", retention)) {
             if (!dramCell) {
                 std::cout << "Warning: Retention time ignored (not DRAM)" << std::endl;
             } else {
@@ -176,14 +176,14 @@ void MemCell::ReadCellFromFile(const std::string& inputFile)
         }
 
         // SRAM specific
-        if (fill(std::type_identity<Feature>{}, "Inverter.NmosWidth", width)) {
+        if (fill(std::type_identity<Feature>{}, "Inverter.Nmos Width", width)) {
             if (memCellType != SRAM) {
                 std::cout << "Warning: SRAM NMOS width ignored (not SRAM)" << std::endl;
             } else {
                 widthSRAMCellNMOS = width;
             }
         }
-        if (fill(std::type_identity<Feature>{}, "Inverter.PmosWidth", width)) {
+        if (fill(std::type_identity<Feature>{}, "Inverter.Pmos Width", width)) {
             if (memCellType != SRAM) {
                 std::cout << "Warning: SRAM PMOS width ignored (not SRAM)" << std::endl;
             } else {
@@ -203,27 +203,27 @@ void MemCell::ReadCellFromFile(const std::string& inputFile)
                 }
             }
         };
-        fillFlash(std::type_identity<Volt>{}, "Flash.EraseVoltage", flashEraseVoltage);
-        fillFlash(std::type_identity<Volt>{}, "Flash.ProgramVoltage", flashProgramVoltage);
-        fillFlash(std::type_identity<Volt>{}, "Flash.PassVoltage", flashPassVoltage);
-        fillFlash(std::type_identity<Second>{}, "Flash.EraseTime", flashEraseTime);
-        fillFlash(std::type_identity<Second>{}, "Flash.ProgramTime", flashProgramTime);
-        fillFlash(number, "Flash.GateCouplingRatio", gateCouplingRatio);
+        fillFlash(std::type_identity<Volt>{}, "Flash.Erase.Voltage", flashEraseVoltage);
+        fillFlash(std::type_identity<Volt>{}, "Flash.Program.Voltage", flashProgramVoltage);
+        fillFlash(std::type_identity<Volt>{}, "Flash.Pass Voltage", flashPassVoltage);
+        fillFlash(std::type_identity<Second>{}, "Flash.Erase.Time", flashEraseTime);
+        fillFlash(std::type_identity<Second>{}, "Flash.Program.Time", flashProgramTime);
+        fillFlash(number, "Flash.Gate Coupling Ratio", gateCouplingRatio);
 
         // MLC specific
         const bool mlcCell = memCellType == MLCCTT || memCellType == MLCFeFET || memCellType == MLCRRAM;
         int fingers = nFingers;
-        if (fill(std::type_identity<int>{}, "MultiLevel.SenseAmpFingers", fingers)) {
+        if (fill(std::type_identity<int>{}, "Multi Level.Sense Amp Fingers", fingers)) {
             if (!mlcCell) {
-                std::cout << "Warning: MultiLevel.SenseAmpFingers used only for MLC SA" << std::endl;
+                std::cout << "Warning: Multi Level.Sense Amp Fingers used only for MLC SA" << std::endl;
             } else {
                 nFingers = fingers;
             }
         }
         double levels = nLvl;
-        if (fill(number, "MultiLevel.Levels", levels)) {
+        if (fill(number, "Multi Level.Levels", levels)) {
             if (!mlcCell) {
-                std::cout << "Warning: MultiLevel.Levels used only for MLC" << std::endl;
+                std::cout << "Warning: Multi Level.Levels used only for MLC" << std::endl;
             } else {
                 nLvl = levels;
             }

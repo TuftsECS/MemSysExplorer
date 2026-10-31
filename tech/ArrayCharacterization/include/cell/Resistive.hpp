@@ -26,52 +26,45 @@ namespace mse::cell {
 struct ResistiveCellParameters : MemoryCellParameters {
     std::reference_wrapper<const Technology> tech;
 
-    ScalarParameter<CellAccessType> accessType{"Access.Type", "", CMOS_access};
-    ScalarParameter<unit::Feature> accessNmosGateWidth{"Access.Width", "", unit::Feature(0)};
-    ScalarParameter<unit::Volt> voltageDropAccessDevice{"Access.VoltageDrop", "", unit::Volt(0)};
+    Parameter<CellAccessType> accessType{"Access.Type", CMOS_access};
+    Parameter<unit::Feature> accessNmosGateWidth{"Access.Width", unit::Feature(0)};
+    Parameter<unit::Volt> voltageDropAccessDevice{"Access.Voltage Drop", unit::Volt(0)};
     unit::Feature transistorRegionHeight;
 
-    ScalarParameter<unit::Ohm> resistanceOn{"Resistance.On", "", unit::Ohm(0)}; // At the read voltage
-    ScalarParameter<unit::Ohm> resistanceOff{"Resistance.Off", "", unit::Ohm(0)}; // At the read voltage
-    ScalarParameter<unit::Ohm> resistanceOnAtResetVoltage{"Resistance.OnAtResetVoltage", "", unit::Ohm(0)};
-    ScalarParameter<unit::Ohm> resistanceOnAtSetVoltage{"Resistance.OnAtSetVoltage", "", unit::Ohm(0)};
-    ScalarParameter<unit::Farad> capacitanceOn{"Capacitance.On", "", unit::Farad(0)};
-    ScalarParameter<unit::Farad> capacitanceOff{"Capacitance.Off", "", unit::Farad(0)};
+    Parameter<unit::Ohm> resistanceOn{"Resistance.On.Read Voltage", unit::Ohm(0)};
+    Parameter<unit::Ohm> resistanceOff{"Resistance.Off.Read Voltage", unit::Ohm(0)};
+    Parameter<unit::Ohm> resistanceOnAtResetVoltage{"Resistance.On.Reset Voltage", unit::Ohm(0)};
+    Parameter<unit::Ohm> resistanceOnAtSetVoltage{"Resistance.On.Set Voltage", unit::Ohm(0)};
+    Parameter<unit::Farad> capacitanceOn{"Capacitance.On", unit::Farad(0)};
+    Parameter<unit::Farad> capacitanceOff{"Capacitance.Off", unit::Farad(0)};
 
-    ScalarParameter<std::string> readModeName{"Read.Mode", "", std::string("voltage")};
-    ScalarParameter<unit::Volt> readVoltage{"Read.Voltage", "", unit::Volt(0)}; // 0 means current-in voltage sensing
-    ScalarParameter<unit::Ampere> readCurrent{"Read.Current", "", unit::Ampere(0)};
-    ScalarParameter<unit::Watt> readPower{"Read.Power", "", unit::Watt(0)}; // Read power per bitline, calculated when not given
-    bool readMode; // true = voltage sensing, false = current sensing
+    Parameter<OperationMode> readMode{"Read.Mode", OperationMode::Voltage};
+    Parameter<unit::Volt> readVoltage{"Read.Voltage", unit::Volt(0)}; // 0 means current-in voltage sensing
+    Parameter<unit::Ampere> readCurrent{"Read.Current", unit::Ampere(0)};
+    Parameter<unit::Watt> readPower{"Read.Power", unit::Watt(0)}; // Read power per bitline, calculated when not given
 
-    ScalarParameter<std::string> resetModeName{"Reset.Mode", "", std::string("voltage")};
-    ScalarParameter<unit::Volt> resetVoltage{"Reset.Voltage", "", unit::Volt(0)};
-    ScalarParameter<unit::Ampere> resetCurrent{"Reset.Current", "", unit::Ampere(0)};
-    ScalarParameter<unit::Second> resetPulse{"Reset.Pulse", "", unit::Second(0)};
-    ScalarParameter<unit::Joule> resetEnergy{"Reset.Energy", "", unit::Joule(0)}; // Calculated when not given
-    bool resetMode; // true = voltage mode, false = current mode
+    Parameter<OperationMode> resetMode{"Reset.Mode", OperationMode::Voltage};
+    Parameter<unit::Volt> resetVoltage{"Reset.Voltage", unit::Volt(0)};
+    Parameter<unit::Ampere> resetCurrent{"Reset.Current", unit::Ampere(0)};
+    Parameter<unit::Second> resetPulse{"Reset.Pulse", unit::Second(0)};
+    Parameter<unit::Joule> resetEnergy{"Reset.Energy", unit::Joule(0)}; // Calculated when not given
 
-    ScalarParameter<std::string> setModeName{"Set.Mode", "", std::string("voltage")};
-    ScalarParameter<unit::Volt> setVoltage{"Set.Voltage", "", unit::Volt(0)};
-    ScalarParameter<unit::Ampere> setCurrent{"Set.Current", "", unit::Ampere(0)};
-    ScalarParameter<unit::Second> setPulse{"Set.Pulse", "", unit::Second(0)};
-    ScalarParameter<unit::Joule> setEnergy{"Set.Energy", "", unit::Joule(0)}; // Calculated when not given
-    bool setMode; // true = voltage mode, false = current mode
+    Parameter<OperationMode> setMode{"Set.Mode", OperationMode::Voltage};
+    Parameter<unit::Volt> setVoltage{"Set.Voltage", unit::Volt(0)};
+    Parameter<unit::Ampere> setCurrent{"Set.Current", unit::Ampere(0)};
+    Parameter<unit::Second> setPulse{"Set.Pulse", unit::Second(0)};
+    Parameter<unit::Joule> setEnergy{"Set.Energy", unit::Joule(0)}; // Calculated when not given
 
     ResistiveCellParameters(YamlInputFile& file) : MemoryCellParameters(file), tech(gTech) {
-        fillParameter(accessType, accessNmosGateWidth, voltageDropAccessDevice);
-        fillParameter(resistanceOn, resistanceOff, resistanceOnAtResetVoltage, resistanceOnAtSetVoltage, capacitanceOn, capacitanceOff);
-        fillParameter(readModeName, readVoltage, readCurrent, readPower);
-        fillParameter(resetModeName, resetVoltage, resetCurrent, resetPulse, resetEnergy);
-        fillParameter(setModeName, setVoltage, setCurrent, setPulse, setEnergy);
+        file.fill(accessType, accessNmosGateWidth, voltageDropAccessDevice);
+        file.fill(resistanceOn, resistanceOff, resistanceOnAtResetVoltage, resistanceOnAtSetVoltage, capacitanceOn, capacitanceOff);
+        file.fill(readMode, readVoltage, readCurrent, readPower);
+        file.fill(resetMode, resetVoltage, resetCurrent, resetPulse, resetEnergy);
+        file.fill(setMode, setVoltage, setCurrent, setPulse, setEnergy);
 
         unit::Number featureScale = (tech.get().featureSizeInNano <= 14 ? 2 : 1);
         accessNmosGateWidth.value() *= featureScale;
         transistorRegionHeight = cellWidth;
-
-        readMode = readModeName.value() == "voltage";
-        resetMode = resetModeName.value() == "voltage";
-        setMode = setModeName.value() == "voltage";
 
         if (readPower.value() == unit::Watt(0)) {
             readPower.value() = unit::Watt(calculateReadPower());
@@ -84,13 +77,13 @@ protected:
     // In voltage mode the cell conducts through the given switching resistance for the whole pulse
     void fillWriteEnergy(unit::Ohm resetSwitchingResistance, unit::Ohm setSwitchingResistance) {
         if (resetEnergy.value() == unit::Joule(0)) {
-            resetEnergy.value() = resetMode
+            resetEnergy.value() = resetMode.value() == OperationMode::Voltage
                 ? voltagePulseEnergy(resetVoltage, resetSwitchingResistance, resetPulse)
                 : currentPulseEnergy(resetVoltage.value() == unit::Volt(0), resetVoltage, resetCurrent, resetPulse);
         }
         if (setEnergy.value() == unit::Joule(0)) {
             // Current mode checks the reset voltage to decide whether the set pulse is driven from vdd, kept from NVSim
-            setEnergy.value() = setMode
+            setEnergy.value() = setMode.value() == OperationMode::Voltage
                 ? voltagePulseEnergy(setVoltage, setSwitchingResistance, setPulse)
                 : currentPulseEnergy(resetVoltage.value() == unit::Volt(0), setVoltage, setCurrent, setPulse);
         }
@@ -118,7 +111,7 @@ private:
         const double current = readCurrent.value().value();
         const double drop = voltageDropAccessDevice.value().value();
 
-        if (readMode) {
+        if (readMode.value() == OperationMode::Voltage) {
             if (voltage == 0) { // Current-in voltage sensing
                 return vdd * current;
             }
@@ -175,7 +168,7 @@ protected:
 
 private:
 
-    bool voltageInput() const noexcept { return _readMode && _readVoltage != unit::Volt(0); }
+    bool voltageInput() const noexcept { return _readMode == OperationMode::Voltage && _readVoltage != unit::Volt(0); }
 
     // Serial resistance of voltage-in voltage sensing, forms a voltage divider with the cell
     unit::Ohm resInSerialForSenseAmp() const noexcept {
@@ -183,7 +176,7 @@ private:
     }
 
     unit::Volt readVoltageAcross(unit::Ohm cellResistance) const noexcept {
-        if (!_readMode) {
+        if (_readMode == OperationMode::Current) {
             return unit::Volt(0);
         }
         if (!voltageInput()) {
@@ -201,7 +194,7 @@ private:
         return unit::Ohm(cellResistance.value() * serial / (cellResistance.value() + serial));
     }
 
-    bool _readMode;
+    OperationMode _readMode;
     unit::Volt _readVoltage;
     unit::Ampere _readCurrent;
     unit::Ohm _resistanceOn;
@@ -292,9 +285,9 @@ struct ResistiveCellProperties : MemoryCellProperties {
     ResistiveCellProperties(const ResistiveCellParameters& parameters, const ResistiveCellTopology& topology) {
         using namespace mse::unit;
 
-        sensingMethod = parameters.readMode ? SenseMethod::Voltage : SenseMethod::Current;
+        sensingMethod = parameters.readMode;
         sensingVoltage = parameters.minSenseVoltage;
-        if (parameters.readMode) {
+        if (parameters.readMode.value() == OperationMode::Voltage) {
             prechargeVoltage = std::min(gTech.vdd, (topology.voltageMemCellOff() + topology.voltageMemCellOn()) / 2.0);
         }
 
@@ -326,7 +319,7 @@ inline ResistiveBitlineDelay resistiveBitlineDelay(
     double resBitline = context.bitlineResistance.value();
     double capBitline = context.bitlineCapacitance.value();
 
-    if (!parameters.readMode) { // Current sensing
+    if (parameters.readMode.value() == OperationMode::Current) {
         // Use ICCAD 2009 model
         double resMemCellOff = topology.resMemCellOff().value();
         Second tau(resBitline * capBitline / 2 * (resMemCellOff + resBitline / 3) / (resMemCellOff + resBitline));
@@ -402,7 +395,7 @@ inline unit::Joule resistiveReadDynamicEnergy(
     double capBitline = context.bitlineCapacitance.value();
     double capMux = context.bitlineMuxPreviousPowerCapacitance.value();
 
-    if (!parameters.readMode) { // Current sensing
+    if (parameters.readMode.value() == OperationMode::Current) {
         // Use ICCAD 2009 model
         double resBitlineMux = context.bitlineMuxResistance.value();
         double resBitline = context.bitlineResistance.value();
@@ -439,8 +432,8 @@ inline ResistiveWriteEnergy resistiveCellWriteEnergy(
         const ResistiveCellTopology& topology,
         const MemoryCellEnergyContext& context) {
     double capLine = topology.bitlineCapacitance(0).value() + context.bitlineCapacitance.value() + context.bitlineMuxPreviousPowerCapacitance.value();
-    double resetVoltage = parameters.resetMode ? parameters.resetVoltage.value().value() : gTech.vdd.value();
-    double setVoltage = parameters.setMode ? parameters.setVoltage.value().value() : gTech.vdd.value();
+    double resetVoltage = parameters.resetMode.value() == OperationMode::Voltage ? parameters.resetVoltage.value().value() : gTech.vdd.value();
+    double setVoltage = parameters.setMode.value() == OperationMode::Voltage ? parameters.setVoltage.value().value() : gTech.vdd.value();
 
     unit::Joule resetEnergyPerBit = parameters.resetEnergy.value() + unit::Joule(capLine * resetVoltage * resetVoltage);
     unit::Joule setEnergyPerBit = parameters.setEnergy.value() + unit::Joule(capLine * setVoltage * setVoltage);

@@ -3,10 +3,10 @@
 # "Retention time optimization for eDRAM in 22nm tri-gate CMOS technology."
 # IEEE International Electron Devices Meeting. IEEE, 2013.
 
-MemCellType: eDRAM
+Cell Type: eDRAM
 
-Area: 59.92
-AspectRatio: 1.6
+Cell Area: 59.92 feat^2
+Cell Aspect Ratio: 1.6
 
 Read:
   Mode: voltage
@@ -17,7 +17,7 @@ Access:
 
 Storage:
   Capacitance: 13 fF
-  MaxNodeDrop: 0.4 V
-  RetentionTime: 100 us
+  Max Node Drop: 0.4 V
+  Retention Time: 100 us
 
-MinSenseVoltage: 10 mV
+Min Sense Voltage: 10 mV

@@ -22,6 +22,11 @@
 #include <string>
 #include <format>
 #include <iostream>
+#include <array>
+#include <charconv>
+#include <cstdlib>
+#include <algorithm>
+#include <optional>
 
 namespace mse::unit {
 
@@ -107,6 +112,33 @@ concept UnitAtomType = requires {
     { T::type } -> std::convertible_to<UnitType>;
     { T::exponent } -> std::convertible_to<int>;
 };
+
+//==================================================
+// Scale prefixes used when printing units, smallest first
+// power is the prefix's power of ten
+// A value printed with a prefix is below bound in base units and is multiplied by multiplier, both raised to the unit's exponent
+// The literals are kept as written so printed values match the original if chain exactly
+
+struct UnitPrintScale {
+    const char* prefix;
+    int power;
+    double bound;
+    double multiplier;
+};
+
+inline constexpr std::array<UnitPrintScale, 11> unitPrintScales{{
+    {"a", -18, 1e-15, 1e18},
+    {"f", -15, 1e-12, 1e15},
+    {"p", -12, 1e-9, 1e12},
+    {"n", -9, 1e-6, 1e9},
+    {"u", -6, 1e-3, 1e6},
+    {"m", -3, 1e0, 1e3},
+    {"", 0, 1e3, 1e0},
+    {"K", 3, 1e6, 1e-3},
+    {"M", 6, 1e9, 1e-6},
+    {"G", 9, 1e12, 1e-9},
+    {"T", 12, 1e15, 1e-12}
+}};
 
 //==================================================
 // Forward declaration for struct holding conversion rules, more information below
@@ -424,88 +456,117 @@ public:
 
     //==================================================
     // A handy string function that automatically scales and adds units to the unit value for printing
-    // If scaleUnit == true and the value is less than 1, the number is adjusted with a scale factor
+    // If scaleUnit == true, the number is adjusted with a scale prefix so it reads between 1 and 1000
     //   For example 0.010 volts -> "10.000mV"
     //   And 0.0005 farads -> "500.000uF"
+    //   Negative values scale by their size, so -0.4 volts -> "-400.000mV"
     // Otherwise the true value at a scale of 1 is used
     //   For example 0.0005 volts -> "0.0005V"
+    // The prefix scales the first unit before its exponent applies, like "um^2" or "ns^-1"
+    //   So squared units read between 1 and 1000000, and 4e9 per second -> "4.000ns^-1"
+    // A value that rounds up to the next prefix uses that prefix, so 999.9999 volts -> "1.000KV"
+    // Values beyond the smallest or largest prefix use that prefix, except large values of positive exponents which aren't scaled
     // The unit is placed directly aginst the number
     // No exponent is shown for exponents of 1
-    // To keep it simple, no scaling happens for units with negative exponents
 
     std::string toString(int precision = 3, bool scaleUnit = true) const {
+        if (_value == 0) {
+            return "0" + unitString();
+        }
+
         UnitValueType v = _value;
-        std::string num;
         std::string scale;
-        if (_value != 0) {
-            // No unitless scaling, no scaling for negative exponents
-            // TODO add negative exponent scaling for non-compound units
-            if constexpr (sizeof...(Atoms) > 0) {
-                if constexpr (AtomAt<Unit, 0>::type::exponent >= 1) {
-                    if (scaleUnit) {
-                        constexpr int exponent = AtomAt<Unit, 0>::type::exponent;
-                        if (_value < std::pow(1e-15, exponent)) {
-                            v *= std::pow(1e18, exponent);
-                            scale = "a";
-                        } else if (_value < std::pow(1e-12, exponent)) {
-                            v *= std::pow(1e15, exponent);
-                            scale = "f";
-                        } else if (_value < std::pow(1e-9, exponent)) {
-                            v *= std::pow(1e12, exponent);
-                            scale = "p";
-                        } else if (_value < std::pow(1e-6, exponent)) {
-                            v *= std::pow(1e9, exponent);
-                            scale = "n";
-                        } else if (_value < std::pow(1e-3, exponent)) {
-                            v *= std::pow(1e6, exponent);
-                            scale = "u";
-                        } else if (_value < std::pow(1e0, exponent)) {
-                            v *= std::pow(1e3, exponent);
-                            scale = "m";
-                        } else if (_value < std::pow(1e3, exponent)) {
-                            //v *= std::pow(1e0, exponent);
-                            scale = "";
-                        } else if (_value < std::pow(1e6, exponent)) {
-                            v *= std::pow(1e-3, exponent);
-                            scale = "K";
-                        } else if (_value < std::pow(1e9, exponent)) {
-                            v *= std::pow(1e-6, exponent);
-                            scale = "M";
-                        } else if (_value < std::pow(1e12, exponent)) {
-                            v *= std::pow(1e-9, exponent);
-                            scale = "G";
-                        } else if (_value < std::pow(1e15, exponent)) {
-                            v *= std::pow(1e-12, exponent);
-                            scale = "T";
+        if constexpr (scaleExponent() != 0) {
+            if (scaleUnit) {
+                constexpr int exponent = scaleExponent();
+                constexpr int lastScale = static_cast<int>(unitPrintScales.size()) - 1;
+                UnitValueType window = std::pow(1e3, std::abs(exponent)); // Printed numbers stay below this
+
+                // The number printed in front of the prefix at index i
+                auto scaledValue = [this](int i) {
+                    if constexpr (exponent > 0) {
+                        return _value * std::pow(unitPrintScales[i].multiplier, exponent);
+                    } else {
+                        // Always scaling by a positive power of ten keeps values like 1e9 per second exact
+                        int power = -unitPrintScales[i].power * exponent;
+                        return power >= 0 ? _value * std::pow(10.0, power) : _value / std::pow(10.0, -power);
+                    }
+                };
+
+                // Positive exponents scan up from the smallest prefix, and negative exponents scan down from the largest
+                // Each step changes the printed number by a factor of the window, so the first one that fits reads within it
+                int index = -1;
+                if constexpr (exponent > 0) {
+                    UnitValueType magnitude = std::abs(_value);
+                    for (int i = 0; i <= lastScale && index < 0; ++i) {
+                        if (magnitude < std::pow(unitPrintScales[i].bound, exponent)) {
+                            index = i;
+                        }
+                    }
+                } else {
+                    index = 0;
+                    for (int i = lastScale; i >= 0; --i) {
+                        if (std::abs(scaledValue(i)) < window) {
+                            index = i;
+                            break;
                         }
                     }
                 }
+
+                if (index >= 0) {
+                    // Move to the next prefix when rounding pushes the printed number up to the window
+                    int nextIndex = exponent > 0 ? index + 1 : index - 1;
+                    std::string rounded = std::format("{:.{}f}", std::abs(scaledValue(index)), precision);
+                    UnitValueType roundedValue = 0;
+                    std::from_chars(rounded.data(), rounded.data() + rounded.size(), roundedValue);
+                    if (roundedValue >= window && nextIndex >= 0 && nextIndex <= lastScale) {
+                        index = nextIndex;
+                    }
+
+                    v = scaledValue(index);
+                    scale = unitPrintScales[index].prefix;
+                }
             }
-            num = std::format("{:.{}f}", v, precision);
-        } else {
-            num = "0";
         }
 
+        return std::format("{:.{}f}", v, precision) + scale + unitString();
+    }
+
+    //==================================================
+    // The unit part of a printed value without the scale prefix, like "V", "feat^2", "s^-1", or "J/m^2"
+    // The first unit shows any exponent other than 1
+    // Later units are separated by "*" or "/" and show the size of their exponent when it isn't 1
+
+    static std::string unitString() {
         constexpr std::array<const char*, sizeof...(Atoms)> units{ Atoms::unitString()... };
         constexpr std::array<const char*, sizeof...(Atoms)> separators{ Atoms::unitFractionSeparator()... };
         constexpr std::array<int, sizeof...(Atoms)> exponents{ Atoms::exponent... };
 
         std::string allUnits;
         for (size_t i = 0; i < sizeof...(Atoms); ++i) {
+            int exp = exponents[i];
             if (i > 0) {
                 allUnits += separators[i];
+                exp = std::abs(exp);
             }
             allUnits += units[i];
-            if (exponents[i] != 1 && exponents[i] != -1 && exponents[i] != 0) {
-                int exp = exponents[i];
-                if (i > 0 && exp < 0) {
-                    exp *= -1;
-                }
+            if (exp != 1) {
                 allUnits += "^" + std::to_string(exp);
             }
         }
 
-        return num + scale + allUnits;
+        return allUnits;
+    }
+
+    // The exponent a scale prefix is raised to, which is the first unit's exponent since prefixes attach to it
+    // For example the "u" of "um^2" scales by 1e-12, and unitless values have no prefix
+
+    static constexpr int scaleExponent() noexcept {
+        if constexpr (sizeof...(Atoms) > 0) {
+            return AtomAt<Unit, 0>::type::exponent;
+        } else {
+            return 0;
+        }
     }
 };
 
@@ -1112,5 +1173,38 @@ constexpr Bytes operator""_TB(unsigned long long int value) noexcept {
 }
 
 } // namespace mse::unit
+
+// Lets std::format print unit values the same way toString does
+// The only format spec accepted is a precision passed on to toString, so "{:.1}" prints like "40.0ns"
+template <typename... Ts>
+struct std::formatter<mse::unit::Unit<Ts...>> {
+    std::optional<int> precision;
+
+    constexpr auto parse(std::format_parse_context& context) {
+        auto it = context.begin();
+        if (it != context.end() && *it == '.') {
+            ++it;
+            int digits = 0;
+            precision = 0;
+            for (; it != context.end() && *it >= '0' && *it <= '9'; ++it, ++digits) {
+                precision = *precision * 10 + (*it - '0');
+            }
+            if (digits == 0) {
+                throw std::format_error("Unit format precision needs digits after the dot");
+            }
+        }
+        if (it != context.end() && *it != '}') {
+            throw std::format_error("Unit format spec only accepts a precision like {:.2}");
+        }
+
+        return it;
+    }
+
+    template <typename Context>
+    auto format(const mse::unit::Unit<Ts...>& value, Context& context) const {
+        std::string text = precision ? value.toString(*precision) : value.toString();
+        return std::ranges::copy(text, context.out()).out;
+    }
+};
 
 #endif

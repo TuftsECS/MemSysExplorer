@@ -3,10 +3,10 @@
 # "A 500 MHz random cycle, 1.5 ns latency, SOI embedded DRAM macro featuring a three-transistor micro sense amplifier."
 # IEEE Journal of Solid-State Circuits 43.1 (2008): 86-95.
 
-MemCellType: eDRAM
+Cell Type: eDRAM
 
-Area: 29.94
-AspectRatio: 2.39
+Cell Area: 29.94 feat^2
+Cell Aspect Ratio: 2.39
 
 Read:
   Mode: voltage
@@ -17,7 +17,7 @@ Access:
 
 Storage:
   Capacitance: 20 fF
-  MaxNodeDrop: 0.4 V
-  RetentionTime: 40 us
+  Max Node Drop: 0.4 V
+  Retention Time: 40 us
 
-MinSenseVoltage: 10 mV
+Min Sense Voltage: 10 mV

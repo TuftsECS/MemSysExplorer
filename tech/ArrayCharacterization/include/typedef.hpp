@@ -64,6 +64,11 @@ enum CellAccessType {
 	none_access
 };
 
+enum class OperationMode {
+	Voltage,
+	Current
+};
+
 enum DeviceRoadmap {
 	HP,		/* High performance */
 	LSTP,	/* Low standby power */

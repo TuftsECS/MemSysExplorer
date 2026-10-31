@@ -35,6 +35,8 @@
 
 #include "yaml-cpp/yaml.h"
 
+#include <format>
+#include <string>
 #include <unordered_map>
 #include <iostream>
 
@@ -114,6 +116,21 @@ std::ostream& operator<<(std::ostream& stream, T v) {
     return stream;
 }
 
+// Lets std::format print enums the same way, also inside formatted containers
+// The string formatter is a member instead of a base so containers don't print the values in quotes
+template<typename T>
+requires EnumIsMapped<T>
+struct std::formatter<T> {
+    std::formatter<std::string> stringFormatter;
+
+    constexpr auto parse(std::format_parse_context& context) { return stringFormatter.parse(context); }
+
+    template <typename Context>
+    auto format(T value, Context& context) const {
+        return stringFormatter.format(enumToString(value), context);
+    }
+};
+
 //==================================================
 
 template<>
@@ -173,6 +190,16 @@ struct EnumMap<CellAccessType> {
         {BJT_access, "BJT"},
         {diode_access, "Diode"},
         {none_access, "None Access Device"}
+    };
+};
+
+//==================================================
+
+template<>
+struct EnumMap<OperationMode> {
+    static inline const EnumFromYamlMap<OperationMode> fromYaml = {
+        {"voltage", OperationMode::Voltage},
+        {"current", OperationMode::Current}
     };
 };
 

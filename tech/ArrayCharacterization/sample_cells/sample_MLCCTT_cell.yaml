@@ -2,17 +2,17 @@
 # "Fully-CMOS Multi-Level Embedded Non-Volatile Memory Devices With Reliable Long-Term Retention
 # for Efficient Storage of Neural Network Weights", S. Ma et al., IEEE Electron Device Letters, 2019
 
-MemCellType: MLCCTT
+Cell Type: MLCCTT
 
-Area: 8
-AspectRatio: 2
+Cell Area: 8 feat^2
+Cell Aspect Ratio: 2
 
 Read:
   Mode: current
 
 # Device-Specific Parameters
-MultiLevel:
-  SenseAmpFingers: 8
+Multi Level:
+  Sense Amp Fingers: 8
   Levels: 16
 
 Access:

@@ -1,19 +1,21 @@
 # Memristor cell configuration
 
 # Basic Cell Properties
-MemCellType: memristor
-Area: 4
-AspectRatio: 1
+Cell Type: memristor
+Cell Area: 4 feat^2
+Cell Aspect Ratio: 1
 
 # Resistance Values
 Resistance:
-  OnAtSetVoltage: 100 KOhm
-  OffAtSetVoltage: 10 MOhm
-  OnAtResetVoltage: 100 KOhm
-  OffAtResetVoltage: 10 MOhm
-  On: 1 MOhm
-  Off: 10 MOhm
-  OnAtHalfResetVoltage: 500 KOhm
+  On:
+    Read Voltage: 1 MOhm
+    Set Voltage: 100 KOhm
+    Reset Voltage: 100 KOhm
+    Half Reset Voltage: 500 KOhm
+  Off:
+    Read Voltage: 10 MOhm
+    Set Voltage: 10 MOhm
+    Reset Voltage: 10 MOhm
 
 # Capacitance
 Capacitance:
@@ -44,7 +46,7 @@ Set:
 Access:
   Type: None
   # Type: diode
-  # VoltageDrop: 0.5 V
+  # Voltage Drop: 0.5 V
 
 # Additional Properties
-ReadFloating: false
+Read Floating: false

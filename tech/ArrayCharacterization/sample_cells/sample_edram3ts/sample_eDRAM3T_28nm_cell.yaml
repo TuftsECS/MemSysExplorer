@@ -3,10 +3,10 @@
 # "A 24 kb single-well mixed 3T gain-cell eDRAM with body-bias in 28 nm FD-SOI for refresh-free DSP applications."
 # 2019 IEEE Asian Solid-State Circuits Conference (A-SSCC). IEEE, 2019.
 
-MemCellType: eDRAM3T
+Cell Type: eDRAM3T
 
-Area: 204.08
-AspectRatio: 1.62
+Cell Area: 204.08 feat^2
+Cell Aspect Ratio: 1.62
 
 Read:
   Mode: voltage
@@ -14,11 +14,11 @@ Read:
 Access:
   Type: CMOS
   Width: 1.31
-  ReadWidth: 1.31
+  Read Width: 1.31
 
 Storage:
   Capacitance: 3 fF
-  MaxNodeDrop: 0.2 V
-  RetentionTime: 28 us
+  Max Node Drop: 0.2 V
+  Retention Time: 28 us
 
-MinSenseVoltage: 10 mV
+Min Sense Voltage: 10 mV

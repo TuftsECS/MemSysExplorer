@@ -15,12 +15,12 @@ namespace mse::cell {
 struct SlcNandParameters final : MemoryCellParameters {
     std::reference_wrapper<const Technology> tech;
 
-    ScalarParameter<unit::Number> gateCouplingRatio{"Flash.GateCouplingRatio", "", 0.0}; // Ratio of control gate to total floating gate capacitance
-    ScalarParameter<unit::Volt> eraseVoltage{"Flash.EraseVoltage", "", unit::Volt(0)};
-    ScalarParameter<unit::Volt> passVoltage{"Flash.PassVoltage", "", unit::Volt(0)}; // Applied to unselected wordlines within the block during programming
-    ScalarParameter<unit::Volt> programVoltage{"Flash.ProgramVoltage", "", unit::Volt(0)};
-    ScalarParameter<unit::Second> eraseTime{"Flash.EraseTime", "", unit::Second(0)};
-    ScalarParameter<unit::Second> programTime{"Flash.ProgramTime", "", unit::Second(0)};
+    Parameter<unit::Number> gateCouplingRatio{"Flash.Gate Coupling Ratio", 0.0}; // Ratio of control gate to total floating gate capacitance
+    Parameter<unit::Volt> eraseVoltage{"Flash.Erase.Voltage", unit::Volt(0)};
+    Parameter<unit::Volt> passVoltage{"Flash.Pass Voltage", unit::Volt(0)}; // Applied to unselected wordlines within the block during programming
+    Parameter<unit::Volt> programVoltage{"Flash.Program.Voltage", unit::Volt(0)};
+    Parameter<unit::Second> eraseTime{"Flash.Erase.Time", unit::Second(0)};
+    Parameter<unit::Second> programTime{"Flash.Program.Time", unit::Second(0)};
 
     unit::Feature cellNmosGateWidth;
     unit::Feature transistorRegionHeight;
@@ -31,7 +31,7 @@ struct SlcNandParameters final : MemoryCellParameters {
     SlcNandParameters(YamlInputFile& file) : MemoryCellParameters(file), tech(gTech) {
         using namespace mse::unit;
 
-        fillParameter(gateCouplingRatio, eraseVoltage, passVoltage, programVoltage, eraseTime, programTime);
+        file.fill(gateCouplingRatio, eraseVoltage, passVoltage, programVoltage, eraseTime, programTime);
 
         cellNmosGateWidth = (gTech.featureSizeInNano <= 14) ? 2_feat : 1_feat; // Minimum size transistor
         transistorRegionHeight = cellWidth;
@@ -47,7 +47,7 @@ struct SlcNandProperties final : MemoryCellProperties {
 
         // Suppose the reference voltage is 0.5 vdd and the bitline is precharged to 0.6 vdd
         // If the bitline drops to 0.4 vdd, the sense amp can tell which data is stored
-        sensingMethod = SenseMethod::Voltage;
+        sensingMethod = OperationMode::Voltage;
         sensingVoltage = std::max(parameters.minSenseVoltage.value(), 0.2 * gTech.vdd);
         prechargeVoltage = gTech.vdd * 0.6;
 
@@ -200,7 +200,7 @@ public:
         // Programming (set), the source line is charged to the program voltage as part of the bitline
         double setEnergy = capLine * programVoltage * programVoltage * context.numColumn;
         // Tunneling current, all unselected bitlines are precharged too so every column is counted
-        setEnergy += constant::floatingGateThresholdDelta.value() * constant::tunnelCurrentFlow.value() * _parameters.area.value() * featureSize * featureSize * _parameters.programTime.value().value() * context.numColumn;
+        setEnergy += constant::floatingGateThresholdDelta.value() * constant::tunnelCurrentFlow.value() * _parameters.area.value().value() * featureSize * featureSize * _parameters.programTime.value().value() * context.numColumn;
         energy.setDynamic = unit::Joule(setEnergy);
         // The string select line is precharged to vdd, which the row decoder already found
         double wordlineSetEnergy = rowDecoderEnergy;
@@ -215,7 +215,7 @@ public:
         double resetEnergy = capLine * bitlineEraseVoltage * bitlineEraseVoltage;
         resetEnergy *= (context.numColumn + 1); // Plus 1 for the source line
         // The p-well shared by the selected block is charged to the erase voltage
-        double wellJunctionCapacitance = tech.capJunction.value() * _parameters.area.value() * featureSize * featureSize;
+        double wellJunctionCapacitance = tech.capJunction.value() * _parameters.area.value().value() * featureSize * featureSize;
         wellJunctionCapacitance *= gInputParameter.flashBlockSize; // One block shares the same well
         resetEnergy += wellJunctionCapacitance * eraseVoltage * eraseVoltage;
         energy.resetDynamic = unit::Joule(resetEnergy);

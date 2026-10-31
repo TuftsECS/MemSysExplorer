@@ -2,20 +2,22 @@
 # at University of Notre Dame; see README for details
 
 # Basic Cell Properties
-MemCellType: FeFET
+Cell Type: FeFET
 
-Area: 10
-AspectRatio: 1
+Cell Area: 10 feat^2
+Cell Aspect Ratio: 1
 
 # Resistance Values at Different Voltages
 Resistance:
-  OnAtSetVoltage: 100 KOhm
-  OffAtSetVoltage: 1 GOhm
-  OnAtResetVoltage: 100 KOhm
-  OffAtResetVoltage: 10 MOhm
-  On: 1 MOhm
-  Off: 10 MOhm
-  OnAtHalfResetVoltage: 500 KOhm
+  On:
+    Read Voltage: 1 MOhm
+    Set Voltage: 100 KOhm
+    Reset Voltage: 100 KOhm
+    Half Reset Voltage: 500 KOhm
+  Off:
+    Read Voltage: 10 MOhm
+    Set Voltage: 1 GOhm
+    Reset Voltage: 10 MOhm
 
 # Capacitance
 Capacitance:
@@ -45,8 +47,8 @@ Set:
 # Access Device
 Access:
   Type: CMOS
-  VoltageDrop: 0.01 V
+  Voltage Drop: 0.01 V
   Width: 0.01
 
 # Additional Properties
-ReadFloating: false
+Read Floating: false

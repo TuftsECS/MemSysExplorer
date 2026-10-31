@@ -14,14 +14,14 @@ namespace mse::cell {
 struct Sram6tParameters final : MemoryCellParameters {
     std::reference_wrapper<const Technology> tech;
 
-    ScalarParameter<unit::Feature> inverterNmosGateWidth{"Inverter.NmosWidth", "", unit::Feature(2.08)}; // Default value from CACTI
-    ScalarParameter<unit::Feature> inverterPmosGateWidth{"Inverter.PmosWidth", "", unit::Feature(1.23)}; // Default value from CACTI
-    ScalarParameter<unit::Feature> accessNmosGateWidth{"Access.Width", "", unit::Feature(0)};
+    Parameter<unit::Feature> inverterNmosGateWidth{"Inverter.Nmos Width", unit::Feature(2.08)}; // Default value from CACTI
+    Parameter<unit::Feature> inverterPmosGateWidth{"Inverter.Pmos Width", unit::Feature(1.23)}; // Default value from CACTI
+    Parameter<unit::Feature> accessNmosGateWidth{"Access.Width", unit::Feature(0)};
 
     unit::Feature transistorRegionHeight;
 
     Sram6tParameters(YamlInputFile& file) : MemoryCellParameters(file), tech(gTech) {
-        fillParameter(inverterNmosGateWidth, inverterPmosGateWidth, accessNmosGateWidth);
+        file.fill(inverterNmosGateWidth, inverterPmosGateWidth, accessNmosGateWidth);
 
         unit::Number featureScale = (tech.get().featureSizeInNano <= 14 ? 2 : 1);
         inverterNmosGateWidth.value() *= featureScale;
@@ -36,7 +36,7 @@ struct Sram6tProperties final : public MemoryCellProperties {
     Sram6tProperties(const Sram6tParameters& parameters) {
         using namespace mse::unit;
 
-        sensingMethod = SenseMethod::Voltage;
+        sensingMethod = OperationMode::Voltage;
         sensingVoltage = parameters.minSenseVoltage;
         prechargeVoltage = gTech.vdd * 0.5;
 

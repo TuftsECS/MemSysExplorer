@@ -14,9 +14,9 @@ struct Edram3tParameters final : MemoryCellParameters {
     std::reference_wrapper<const Technology> techR;
     std::reference_wrapper<const Technology> techW;
 
-    ScalarParameter<unit::Feature> accessWidth{"Access.Width", "", unit::Feature(0)}; // Write access transistor
-    ScalarParameter<unit::Feature> readAccessWidth{"Access.ReadWidth", "", unit::Feature(0)};
-    ScalarParameter<unit::Farad> internalCapacitance{"Storage.Capacitance", "", unit::Farad(0)};
+    Parameter<unit::Feature> accessWidth{"Access.Width", unit::Feature(0)}; // Write access transistor
+    Parameter<unit::Feature> readAccessWidth{"Access.Read Width", unit::Feature(0)};
+    Parameter<unit::Farad> internalCapacitance{"Storage.Capacitance", unit::Farad(0)};
 
     unit::Feature accessNmosGateWidth;
     unit::Feature accessNmosGateWidthR;
@@ -24,7 +24,7 @@ struct Edram3tParameters final : MemoryCellParameters {
     unit::Feature transistorRegionHeight;
 
     Edram3tParameters(YamlInputFile& file) : MemoryCellParameters(file), tech(gTech), techR(gTechR), techW(gTechW) {
-        fillParameter(accessWidth, readAccessWidth, internalCapacitance);
+        file.fill(accessWidth, readAccessWidth, internalCapacitance);
         
         using namespace mse::unit;
 
@@ -40,7 +40,7 @@ struct Edram3tProperties final : MemoryCellProperties {
     Edram3tProperties(const Edram3tParameters&) {
         using namespace mse::unit;
 
-        sensingMethod = SenseMethod::Voltage;
+        sensingMethod = OperationMode::Voltage;
         // TODO ok lets move this one out of here it isnt really a user set thing right?
         // super hacky for now tho It Just Works TM
 		//sensingVoltage = Volt(gTech.vdd) / 2.0 * (parameters.internalCapacitance / (parameters.internalCapacitance + parameters.capBitline));

@@ -3,10 +3,10 @@
 # "A 1-Mbit fully logic-compatible 3T gain-cell embedded DRAM in 16-nm FinFET."
 # IEEE Solid-State Circuits Letters 3 (2020): 110-113.
 
-MemCellType: eDRAM3T
+Cell Type: eDRAM3T
 
-Area: 312.5
-AspectRatio: 1.51
+Cell Area: 312.5 feat^2
+Cell Aspect Ratio: 1.51
 
 Read:
   Mode: voltage
@@ -14,11 +14,11 @@ Read:
 Access:
   Type: CMOS
   Width: 1.0
-  ReadWidth: 2.0
+  Read Width: 2.0
 
 Storage:
   Capacitance: 2 fF
-  MaxNodeDrop: 0.2 V
-  RetentionTime: 5101 us
+  Max Node Drop: 0.2 V
+  Retention Time: 5101 us
 
-MinSenseVoltage: 10 mV
+Min Sense Voltage: 10 mV

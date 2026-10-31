@@ -4,9 +4,9 @@
 # Electronic Device Letters 2019
 
 # Basic Cell Properties
-MemCellType: CTT
-Area: 8
-AspectRatio: 2
+Cell Type: CTT
+Cell Area: 8 feat^2
+Cell Aspect Ratio: 2
 
 # Read Operation
 Read:

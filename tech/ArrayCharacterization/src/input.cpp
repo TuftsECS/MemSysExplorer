@@ -3,58 +3,97 @@
 #include "log.hpp"
 #include "unit.hpp"
 
+#include <algorithm>
 #include <charconv>
+#include <cmath>
 #include <format>
+#include <string_view>
 
-//==================================================
-// Terminates the program if not all keys in the input file were accessed
+mse::unit::Number mse::unitValueFromString(const std::string& text, std::string_view unitString, int scaleExponent) {
+    std::string_view remainingText = text;
+
+    // Strip leading spaces and plus signs
+    if (auto foundIdx = remainingText.find_first_not_of(" +"); foundIdx != std::string::npos) {
+        remainingText.remove_prefix(foundIdx);
+    } else {
+        remainingText.remove_prefix(remainingText.size());
+    }
+
+    // Parsing number
+    unit::Number value;
+    auto [end, error] = std::from_chars(remainingText.data(), remainingText.data() + remainingText.size(), value);
+    if (error != std::errc()) {
+        throw std::runtime_error(std::format("Value \"{}\" is not a number", text));
+    }
+    remainingText.remove_prefix(end - remainingText.data()); // Advance remaining text to past the number
+
+    // Strip intermediate spaces between number and unit string
+    if (auto foundIdx = remainingText.find_first_not_of(' '); foundIdx != std::string::npos) {
+        remainingText.remove_prefix(foundIdx);
+    } else {
+        remainingText.remove_prefix(remainingText.size());
+    }
+
+    // Strip trailing spaces after unit string
+    if (auto foundIdx = remainingText.find_last_not_of(' '); foundIdx != std::string::npos) {
+        remainingText.remove_suffix(remainingText.size() - (foundIdx + 1));
+    } else {
+        remainingText.remove_suffix(remainingText.size());
+    }
+
+    if (remainingText.empty()) { // No unit string part, so just return parsed value
+        return value;
+    }
+    if (unitString.empty()) { // No unit string to match given, so no unit should be given in input
+        throw std::runtime_error(std::format("Value \"{}\" should be a number without a unit", text));
+    }
+    if (!remainingText.ends_with(unitString)) { // Unit string doesn't match
+        throw std::runtime_error(std::format("Value \"{}\" should be a number with unit \"{}\"", text, unitString));
+    }
+
+    // Get scale prefix power like K = 3, M = 6
+    std::string_view scale = remainingText.substr(0, remainingText.size() - unitString.size());
+    const auto it = std::ranges::find(unit::unitPrintScales, scale,
+            [](const unit::UnitPrintScale& printScale) { return std::string_view(printScale.prefix); });
+    if (it == unit::unitPrintScales.end()) {
+        throw std::runtime_error(std::format("Value \"{}\" has an unknown unit scale \"{}\"", text, scale));
+    }
+
+    // Dividing for small prefixes keeps values like "10 ns" exact to the nearest double (hacky FP logic)
+    int power = it->power * scaleExponent;
+    if (power < 0) {
+        return value / std::pow(10.0, -power);
+    }
+    return value * std::pow(10.0, power);
+}
 
 bool mse::YamlInputFile::verifyStrictAccess() const noexcept {
-    bool result = strictlyAccessed();
+    bool result = allKeysRead(_fileRoot, "");
     if (!result) {
         log::warn(std::format("Error parsing YAML file \"{}\": strict access check failed, ensure there are no unused fields in the file", _filePath));
     }
     return result;
 }
 
-//==================================================
-// Functions for checking strict access
+bool mse::YamlInputFile::allKeysRead(const YAML::Node& map, const std::string& prefix) const {
+    bool result = true;
+    for (const auto& kv : map) {
+        std::string key = prefix + kv.first.as<std::string>();
 
-bool mse::YamlInputFile::checkForKey(const YAML::Node& node, const InputFileParameter& parameter) {
-    // If the key is not found / node is invalid
-    if (!node) {
-        // But the parameter is initialized (with a default value)
-        if (parameter.initialized()) {
-            // Return false to signal no further action should be taken by the getting caller
-            return false;
+        // A key that was read covers everything below it, like a whole map read into a std::map
+        if (_readKeys.contains(key)) {
+            continue;
         }
-        // Otherwise the key is completely missing and no default is available
-        // So throw
-        throw std::runtime_error("Key \"" + parameter.key + "\" not found");
-    }
-    // The key exists, so the getter function should keep going and extract its value
-    return true;
-}
-
-void mse::YamlInputFile::touchKey(std::string key) {
-    _touchedKeys.insert(std::move(key));
-}
-
-bool mse::YamlInputFile::strictlyAccessed() const {
-    // Return false if ANY node's key in the top level does NOT exist in the touched keys list
-    for (const auto& kv : _fileRoot) {
-        std::string key = kv.first.as<std::string>();
-        if (_touchedKeys.find(key) == _touchedKeys.cend()) {
+        if (kv.second.IsMap()) {
+            result &= allKeysRead(kv.second, key + ".");
+        } else {
             log::warn(std::format("Key \"{}\" not accessed in YAML input file \"{}\"", key, _filePath));
-            return false;
+            result = false;
         }
     }
-    // Otherwise all keys in the top level were accessed / touched
-    return true;
-}
 
-//==================================================
-// Functions for reading values
+    return result;
+}
 
 YAML::Node mse::YamlInputFile::findNode(const YAML::Node& root, std::string_view key) {
     size_t dot = key.find('.');
@@ -62,54 +101,5 @@ YAML::Node mse::YamlInputFile::findNode(const YAML::Node& root, std::string_view
     if (dot == std::string_view::npos || !node) {
         return node;
     }
-
     return findNode(node, key.substr(dot + 1));
-}
-
-double mse::YamlInputFile::unitValue(const std::string& text, std::string_view unitString) {
-    std::string_view rest = text;
-    rest.remove_prefix(std::min(rest.find_first_not_of(" +"), rest.size()));
-
-    double value = 0;
-    auto [end, error] = std::from_chars(rest.data(), rest.data() + rest.size(), value);
-    if (error != std::errc()) {
-        throw std::runtime_error(std::format("Value \"{}\" is not a number", text));
-    }
-    rest.remove_prefix(end - rest.data());
-    rest.remove_prefix(std::min(rest.find_first_not_of(' '), rest.size()));
-    rest.remove_suffix(rest.size() - std::min(rest.find_last_not_of(' ') + 1, rest.size()));
-
-    if (rest.empty()) {
-        return value;
-    }
-    if (unitString.empty() || !rest.ends_with(unitString)) {
-        throw std::runtime_error(std::format("Value \"{}\" should be a number with unit \"{}\"", text, unitString));
-    }
-
-    std::string_view scale = rest.substr(0, rest.size() - unitString.size());
-    if (scale.empty()) {
-        return value;
-    } else if (scale == "a") {
-        return value / 1e18;
-    } else if (scale == "f") {
-        return value / 1e15;
-    } else if (scale == "p") {
-        return value / 1e12;
-    } else if (scale == "n") {
-        return value / 1e9;
-    } else if (scale == "u") {
-        return value / 1e6;
-    } else if (scale == "m") {
-        return value / 1e3;
-    } else if (scale == "K" || scale == "k") {
-        return value * 1e3;
-    } else if (scale == "M") {
-        return value * 1e6;
-    } else if (scale == "G") {
-        return value * 1e9;
-    } else if (scale == "T") {
-        return value * 1e12;
-    }
-
-    throw std::runtime_error(std::format("Value \"{}\" has an unknown unit scale \"{}\"", text, scale));
 }

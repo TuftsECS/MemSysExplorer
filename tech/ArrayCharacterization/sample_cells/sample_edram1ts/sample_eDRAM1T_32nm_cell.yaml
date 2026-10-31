@@ -3,10 +3,10 @@
 # "A 0.039 um² high performance eDRAM cell based on 32nm High-K/Metal SOI technology."
 # International Electron Devices Meeting. IEEE, 2010.
 
-MemCellType: eDRAM
+Cell Type: eDRAM
 
-Area: 38.48
-AspectRatio: 1.5
+Cell Area: 38.48 feat^2
+Cell Aspect Ratio: 1.5
 
 Read:
   Mode: voltage
@@ -17,7 +17,7 @@ Access:
 
 Storage:
   Capacitance: 18 fF
-  MaxNodeDrop: 0.4 V
-  RetentionTime: 40 us
+  Max Node Drop: 0.4 V
+  Retention Time: 40 us
 
-MinSenseVoltage: 10 mV
+Min Sense Voltage: 10 mV

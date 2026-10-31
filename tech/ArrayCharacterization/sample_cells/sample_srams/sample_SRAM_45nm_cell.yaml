@@ -1,16 +1,16 @@
-MemCellType: SRAM
+Cell Type: SRAM
 
-Area: 146
+Cell Area: 146 feat^2
 
 Inverter:
-  NmosWidth: 2.08
-  PmosWidth: 1.23
+  Nmos Width: 2.08
+  Pmos Width: 1.23
 Access:
   Width: 1.31
   Type: CMOS
 
-MinSenseVoltage: 80 mV
-AspectRatio: 1.46
+Min Sense Voltage: 80 mV
+Cell Aspect Ratio: 1.46
 
 # ReadVoltage_V: 1.1  (not read by msxac)
 

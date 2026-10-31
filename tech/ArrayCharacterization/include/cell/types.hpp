@@ -106,8 +106,8 @@ struct MemoryCellFactory<CellList<Ts...>> {
     static void create(YamlInputFile& cellFile, const std::string& cellParameterField, MemoryCellVariant& cell) {
         cell.emplace<std::monostate>();
 
-        ScalarParameter<std::string> cellName{cellParameterField};
-        cellFile.fillParameter(cellName);
+        Parameter<std::string> cellName{cellParameterField};
+        cellFile.fill(cellName);
 
         ([&]() {
             if (std::holds_alternative<std::monostate>(cell) && Ts::name == cellName.value()) {

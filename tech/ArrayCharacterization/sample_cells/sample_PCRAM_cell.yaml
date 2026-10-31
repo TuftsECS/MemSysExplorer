@@ -3,15 +3,17 @@
 # Proceedings of International symposium on Computer architecture, 2009
 
 # Basic Cell Properties
-MemCellType: PCRAM
-ProcessNode: 90
-Area: 9
-AspectRatio: 1
+Cell Type: PCRAM
+Cell Process Node: 90
+Cell Area: 9 feat^2
+Cell Aspect Ratio: 1
 
 # Resistance Values
 Resistance:
-  On: 1 KOhm
-  Off: 1 MOhm
+  On:
+    Read Voltage: 1 KOhm
+  Off:
+    Read Voltage: 1 MOhm
 
 # Read Operation
 Read:
@@ -34,5 +36,5 @@ Set:
 # Access Device
 Access:
   Type: CMOS
-  VoltageDrop: 0.3 V
+  Voltage Drop: 0.3 V
   Width: 2

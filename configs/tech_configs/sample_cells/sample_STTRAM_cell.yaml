@@ -1,23 +1,25 @@
 # MRAM cell configuration
 # WRITE PULSE: 5ns, CURRENT: 40.82uA, TRANSISTOR WIDTH: 8.5F
 
-MemCellType: MRAM
+Cell Type: MRAM
 
 # Basic Cell Properties
-Area: 54
-AspectRatio: 0.54
+Cell Area: 54 feat^2
+Cell Aspect Ratio: 0.54
 
 # Resistance Values
 Resistance:
-  On: 3 KOhm
-  Off: 6 KOhm
+  On:
+    Read Voltage: 3 KOhm
+  Off:
+    Read Voltage: 6 KOhm
 
 # Read Operation
 Read:
   Mode: current
   Voltage: 0.25 V
   Power: 30 uW
-MinSenseVoltage: 25 mV
+Min Sense Voltage: 25 mV
 
 # Reset Operation
 Reset:
@@ -36,5 +38,5 @@ Set:
 # Access Device
 Access:
   Type: CMOS
-  VoltageDrop: 0.15 V
+  Voltage Drop: 0.15 V
   Width: 8

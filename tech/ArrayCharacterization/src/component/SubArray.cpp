@@ -192,7 +192,7 @@ bool mse::component::SubArray::setup() noexcept {
             _rc.cellOffVoltage = resistive->voltageMemCellOff();
 
             // TODO a charge pump could raise the sense amp working point
-            const bool voltageSensing = properties.sensingMethod == cell::MemoryCellProperties::SenseMethod::Voltage;
+            const bool voltageSensing = properties.sensingMethod == OperationMode::Voltage;
             if (voltageSensing && _rc.prechargeVoltage - _rc.cellOnVoltage <= _senseVoltage) {
                 warn("No reasonable precharge voltage exists for the read current or voltage");
 

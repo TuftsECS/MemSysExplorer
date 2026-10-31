@@ -3,10 +3,10 @@
 # "333-eDRAM - 3T Embedded DRAM Leveraging Monolithic 3D Integration of 3 Transistor Types: IGZO, Carbon Nanotube and Silicon FETs"
 # 62nd ACM/IEEE Design Automation Conference (DAC), 2025
 
-MemCellType: eDRAM3T
+Cell Type: eDRAM3T
 
-Area: 836.7
-AspectRatio: 1.14
+Cell Area: 836.7 feat^2
+Cell Aspect Ratio: 1.14
 
 Read:
   Mode: voltage
@@ -14,11 +14,11 @@ Read:
 Access:
   Type: CMOS
   Width: 1.0
-  ReadWidth: 2.0
+  Read Width: 2.0
 
 Storage:
   Capacitance: 2 fF
-  MaxNodeDrop: 0.2 V
-  RetentionTime: 51 us
+  Max Node Drop: 0.2 V
+  Retention Time: 51 us
 
-MinSenseVoltage: 10 mV
+Min Sense Voltage: 10 mV
