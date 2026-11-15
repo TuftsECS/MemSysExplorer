@@ -711,7 +711,7 @@ YAML::Node Result::toYamlNode() {
 
 	if(gInputParameter.designTarget != cache){
 		// Memory cell type
-		result["MemoryCell"]["MemoryCellType"] = std::string(mse::cell::memoryCellName());
+		result["MemoryCell"]["MemoryCellType"] = mse::cell::memoryCellName();
 
 		// Cell area
 		result["MemoryCell"]["CellArea_F2"]  = gCell.area;
@@ -968,7 +968,7 @@ YAML::Node Result::toYamlNodeAsCache(Result& tagResult, CacheAccessMode cacheAcc
     YAML::Node result;
 
 	// Memory cell type
-	result["MemoryCell"]["MemoryCellType"] = std::string(mse::cell::memoryCellName());
+	result["MemoryCell"]["MemoryCellType"] = mse::cell::memoryCellName();
 
 	// Cell area
 	result["MemoryCell"]["CellArea_F2"]  = gCell.area;
