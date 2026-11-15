@@ -152,6 +152,8 @@ void MemCell::ReadCellFromFile(const std::string& inputFile)
         }
         fill(std::type_identity<Volt>{}, "Access.Voltage Drop", voltageDropAccessDevice);
         fill(std::type_identity<Ampere>{}, "Access.Leakage Current", leakageCurrentAccessDevice);
+        double readCurrent = 0; // Only the 3T eDRAM cells use it, read here so strict access accepts it
+        fill(std::type_identity<Ampere>{}, "Access.Read Current", readCurrent);
 
         // Additional Properties
         fill(std::type_identity<bool>{}, "Read Floating", readFloating);
