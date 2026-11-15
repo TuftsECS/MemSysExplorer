@@ -10,6 +10,7 @@
 //   ZeroReporter only keeps whether every value was zero
 //
 // Formatting copies the flags of a base stream so reported values match the rest of the output
+// If the raw flag is set then unit values are written as their plain number in base units instead
 
 #ifndef MSE_COMPONENT_REPORTER_HPP
 #define MSE_COMPONENT_REPORTER_HPP
@@ -25,6 +26,9 @@
 #include <ostream>
 #include <sstream>
 #include <utility>
+#include <format>
+
+#include "flags.hpp"
 
 namespace mse::component {
 
@@ -126,11 +130,17 @@ private:
         take(group, std::move(title), format(values...), std::nullopt);
     }
 
-    // Writes one value to the format stream with bools written as True or False
+    // Writes one value to the format stream with bools written as True or False, and unit values as plain numbers when raw
     template <Streamable T>
     void write(const T& value) noexcept {
         if constexpr (std::same_as<T, bool>) {
             _format << (value ? "True" : "False");
+        } else if constexpr (NumberUnit<T>) {
+            if (flags::settings.rawUnits) {
+                _format << value.value();
+            } else {
+                _format << value;
+            }
         } else {
             _format << value;
         }

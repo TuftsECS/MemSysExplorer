@@ -29,6 +29,12 @@ constexpr std::array programFlagArray{
         settings.flatComponents = true;
 
         return true;
+    }),
+    Flag('r', "raw", FlagArgument::None, "", "Print component values as plain numbers in base units, like 5.89e-10 instead of 589.000ps",
+            [] (std::optional<std::string_view>) noexcept {
+        settings.rawUnits = true;
+
+        return true;
     })
 };
 

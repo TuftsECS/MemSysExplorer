@@ -94,6 +94,8 @@ struct Settings {
     bool compactComponents = true;
     // Components print one value per line under its full path instead of as a tree, when -f is given
     bool flatComponents = false;
+    // Component values print as plain numbers in base units without a prefix or unit, when -r is given
+    bool rawUnits = false;
 };
 
 inline Settings settings;
