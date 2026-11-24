@@ -211,7 +211,7 @@ protected:
         if (earlier == _numbers[group].end()) {
             return number;
         }
-        if (group == std::to_underlying(ReportGroup::Timing)) {
+        if (group == static_cast<std::size_t>(ReportGroup::Timing)) {
             return std::max(earlier->second, number);
         }
 
