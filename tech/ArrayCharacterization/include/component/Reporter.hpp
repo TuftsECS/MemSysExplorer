@@ -28,7 +28,7 @@
 #include <utility>
 #include <format>
 
-#include "flags.hpp"
+#include "settings.hpp"
 
 namespace mse::component {
 
@@ -136,7 +136,7 @@ private:
         if constexpr (std::same_as<T, bool>) {
             _format << (value ? "True" : "False");
         } else if constexpr (NumberUnit<T>) {
-            if (flags::settings.rawUnits) {
+            if (gSettings.rawUnits) {
                 _format << value.value();
             } else {
                 _format << value;

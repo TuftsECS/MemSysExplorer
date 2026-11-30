@@ -46,7 +46,8 @@
 #include "macros.hpp"
 #include "cell/types.hpp"
 #include "input.hpp"
-#include "flags.hpp"
+#include "programParameters/parse.hpp"
+#include "settings.hpp"
 
 #include <bit>
 #include <iostream>
@@ -97,13 +98,13 @@ int main(int argc, char* argv[])
 	std::cout << std::fixed << std::setprecision(3);
 
     //==================================================
-    // Flag parsing
+    // Program parameter parsing
 
-	mse::flags::parseFlags(argc, argv);
+	mse::parseProgramParameters(argc, argv);
 
-	// The config file defaults to nvsim.cfg when no positional gives one
-	const std::string configFile(mse::flags::settings.configFile.value_or("nvsim.cfg"));
-	if (mse::flags::settings.configFile) {
+	// The config file uses the default path when no positional gives one
+	const std::string configFile(mse::gSettings.configFilePath.value_or(mse::Settings::defaultConfigFilePath));
+	if (mse::gSettings.configFilePath) {
 		std::cout << "User-defined configuration file (" << configFile << ") is loaded\n";
 	} else {
 		std::cout << "Default configuration file (" << configFile << ") is loaded\n";

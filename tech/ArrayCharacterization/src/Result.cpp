@@ -41,7 +41,7 @@
 #include "macros.hpp"
 #include "enumInfo.hpp"
 #include "unit.hpp"
-#include "flags.hpp"
+#include "settings.hpp"
 
 #include "yaml-cpp/yaml.h"
 
@@ -207,7 +207,7 @@ static std::vector<std::vector<mse::component::Component*>> groupSubcomponents(
         const std::vector<mse::component::Component*>& subcomponents) {
     std::vector<std::vector<mse::component::Component*>> groups;
     for (mse::component::Component* subcomponent : subcomponents) {
-        if (!mse::flags::settings.compactComponents) {
+        if (!mse::gSettings.compactComponents) {
             groups.push_back({subcomponent});
             continue;
         }
@@ -591,7 +591,7 @@ void Result::print() {
     // Values the search never asked for are calculated now, so they need the wires this bank was built with
     gLocalWire = *localWire;
     gGlobalWire = *globalWire;
-    if (mse::flags::settings.flatComponents) {
+    if (mse::gSettings.flatComponents) {
         printFlat(flatName({bank.get()}), {bank.get()});
     } else {
         printTree(0, {bank.get()});
