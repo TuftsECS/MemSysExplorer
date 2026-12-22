@@ -1,8 +1,5 @@
 #!/usr/bin/env python
 
-# TODO: port over checks
-# TODO: update docs
-
 from argparse import ArgumentParser
 from pathlib import Path
 from run_src.model import evaluate
@@ -45,6 +42,10 @@ def load_config(path):
     with path.open() as file:
         config = yaml.load(file, Loader=yaml.FullLoader)
 
+    return config, path.stem
+
+
+def load_external_configs(config):
     # If a system config path was specified, load it and replace the existing
     # config section with its contents.
     sys_config_path = get_deep(config, "system.sys_config_path")
@@ -59,13 +60,13 @@ def load_config(path):
         with open(array_characterization_config, "r") as file:
             merge(config["tech"], yaml.load(file.read(), Loader=yaml.FullLoader))
 
-    return config, path.stem
-
 
 check_config_funcs = []
 
 
 def check_config(config):
+    # This should return either OK, fatal error, or skip
+    # Warnings can just be printed
     for func in check_config_funcs:
         func(config)
 
@@ -223,7 +224,16 @@ def main():
     base_dir = Path(__file__).parent
     base_output_dir = create_base_output_dir(base_dir, config_name)
 
+    # Each config must be sweeped, and then any external configs that were
+    # loaded must be sweeped as well, hence the "two-layer" sweep here.
+    configs = []
     for config in sweep(super_config):
+        load_external_configs(config)
+        configs += list(sweep(config))
+
+    for i, config in enumerate(configs):
+        print(f"[main]: config {i+1}/{len(configs)}")
+
         check_config(config)
 
         # Run apps interface
