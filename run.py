@@ -21,8 +21,19 @@ def main():
     parser.add_argument('--config', '-c', type=str, required=True)
     args = parser.parse_args()
 
-    # load the config
-    config = Config(args.config)
+    try:
+        config = Config(args.config)
+        if not isinstance(config.c, dict):
+            raise ValueError("Expected a YAML mapping")
+        if "model" in config.c:
+            # Offline modes never start a profiler, simulator or GPU job.
+            result = config.evaluate_model()
+            print(json.dumps(result, indent=2, allow_nan=False))
+            return
+    except (OSError, ValueError, KeyError, TypeError, yaml.YAMLError) as exc:
+        parser.error(f"{args.config}: {type(exc).__name__}: {exc}")
+
+
 
     success, diagnostics = config.check()
     for diagnostic in diagnostics:

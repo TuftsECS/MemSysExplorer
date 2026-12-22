@@ -1,0 +1,4 @@
+model:
+  type: gpu_stressor
+  action: analyze
+  records: configs/gpu_stressor/example_results

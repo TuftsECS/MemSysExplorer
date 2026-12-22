@@ -1,0 +1,16 @@
+# Measured R5W3 workload baseline and illustrative SRAM target properties.
+model:
+  type: cpu_analytical
+  dataset: cpu2026
+  workload: fotonik3d
+  targets:
+    - {read_cycles: 5, write_cycles: 3}
+    - read_ns: 3.5
+      write_ns: 4
+      capacity_KiB: 16384
+      read_energy_pJ: 40
+      write_energy_pJ: 50
+      tag_read_pJ: 5
+      tag_write_pJ: 6
+      total_leakage_mW: 25
+      total_area_mm2: 4.2

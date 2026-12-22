@@ -1,0 +1,128 @@
+{
+  "schema_version": 1,
+  "code_sha256": {
+    "NeuSight/neusight/Dataset/collect.py": "7ce95f19b3e6cc4b75d3c9457f8c080d55e5241695c72a7c5acc7edf4eb01091",
+    "server_kit/experiments/memory_pressure.py": "cc92eacca29f492a549707e66ec93652d4f407fd9d4d164c0456f2e44d0e456f",
+    "server_kit/experiments/neusight_paper_check.py": "8a341bea9f79c3f41d147b2fe5450167e61fbc7f1cba88c11351c39812927fb5",
+    "server_kit/experiments/pressure_analysis.py": "7022cf9b50b0459030029e62bd71f5fd51384c659266d4d6c543926297b16cee",
+    "server_kit/experiments/pressure_native.cu": "394ad4dcfe6316c6a18eb4bb1902d82e8f71fb75d90531e635ef560e86e24b75",
+    "server_kit/experiments/pressure_native.py": "b029385b7be204034b8b236df785519225230bf1ec2dfd03a14770c0c1ecf3f3",
+    "server_kit/experiments/pressure_worker.py": "4dd994ee25132b8a6b72481d46db48372ba238a045987919e7df4c999f74957c",
+    "server_kit/microbenchmarks/__init__.py": "8025f0f850fb0fb3ca3a196b70f445b3500410291689dcc511ec43d517d7be82",
+    "server_kit/microbenchmarks/__main__.py": "9235164cb898ff2c3069cd1c50fd6da25fbfd435207bfa5db6c830884b959404",
+    "server_kit/microbenchmarks/common.py": "5fda2bea7df278a22c7085ca0b681dc61e7cef016bc90ec973f85b69d7fef222",
+    "server_kit/microbenchmarks/neusight.py": "b498261aec6248332b6bdc73d1097955917b373d6da4f1cdab9734c1bfe02017",
+    "server_kit/microbenchmarks/operators.py": "cd602d2b5ac6846de3adb08872087b8e44ebbb683b83005b9aa632e6fb2f3977",
+    "server_kit/microbenchmarks/runner.py": "c551398983ad9b950ee2fb33eeb7b36e13849c25e5ae7a1d76dc62cee53c34d7",
+    "server_kit/microbenchmarks/worker.py": "4f128cf1283b45479f052a58cd277b6dafdedc22d7c4424bf6aa8b59c3956979",
+    "server_kit/setup/bootstrap.py": "1057273c1fbb316a2a3c65b18ac498dacb2cc60ac21e8a6c531543674db38dfb",
+    "server_kit/setup/diagnostic_probe.py": "87fe22ceed9e9ca992326e7b5a8ae8974c1c777f48ad7b5c8d00a052ae111196",
+    "server_kit/setup/discover_diagnostics.py": "cb26ac56a379c18908f8a9da759e33064da693742b9a9280a69f6743a182b154",
+    "server_kit/setup/discover_env.py": "3423501ab8b40b0ea0041d4bfeae818d2cee029b090b9ec9684b924e9585a755",
+    "server_kit/setup/gpu_probe.py": "7e67097d87f5c7eb2521ad69fc0dc23368a188ba45a4767b8a61554189a19b2b",
+    "server_kit/setup/progress.py": "270b12dfc34566a6b8ef3f99b24b46121f8316d37650449270473c5ed73324de",
+    "server_kit/setup/seed_pip.py": "4e4f2f27c1b5784020ef2026393be478b7325a6428b6aa7a99c59860ae288197"
+  },
+  "library_sha256": "9a8837624a933111c097ccfb7102c1c4167112bc2c49f6f636b12785ef8a50d9",
+  "green_context": {
+    "target_sms": 64,
+    "stressor_sms": 68,
+    "total_sms": 132,
+    "stressor_footprint_bytes": 536870912,
+    "driver_version": 13020
+  },
+  "runtime_identity": {
+    "gpu": {
+      "name": "NVIDIA H100 80GB HBM3",
+      "compute_capability": [
+        9,
+        0
+      ],
+      "num_sms": 132
+    },
+    "torch": "2.8.0+cu128",
+    "cuda": "12.8",
+    "flashinfer": "0.5.2"
+  },
+  "plan": {
+    "kind": "memory_pressure_plan",
+    "pressure_levels": [
+      0.0,
+      0.5,
+      1.0
+    ],
+    "sessions": 3,
+    "samples": 25,
+    "threads": 256,
+    "warmups": 10,
+    "target_sms": 64,
+    "pressure_duration_ms": 5000,
+    "probe_footprint_mib": 256,
+    "stressor_footprint_mib": 512,
+    "schema_version": 1,
+    "cases": [
+      {
+        "case_id": "fa2_paged-b48f26608cfcb21f8cbb",
+        "cohort": "primary",
+        "dtype": "bfloat16",
+        "family": "fa2_paged",
+        "input_generation": "CPU torch.Generator manual_seed; randn float32 then cast; save input hashes",
+        "input_seed": 1652757822,
+        "operator": "attn",
+        "settings": {
+          "backend": "fa2",
+          "causal": true,
+          "causal_alignment": "bottom-right",
+          "implementation": "FlashInfer batch prefill wrapper for the selected KV layout",
+          "kv_layout": "NHD",
+          "kv_storage": "paged",
+          "logits_soft_cap": 0.0,
+          "page_size_tokens": 16,
+          "paged_allocation": "request order; sequential page IDs; unused page slots zero",
+          "pos_encoding_mode": "NONE",
+          "return_lse": false,
+          "softmax_scale": "1/sqrt(hd)",
+          "split_policy": "library default; record observed launches",
+          "use_cuda_graph": false,
+          "use_fp16_qk_reduction": false,
+          "window_left": -1
+        },
+        "shape": {
+          "bs": 1,
+          "hd": 64,
+          "kv_lengths": [
+            122
+          ],
+          "nh": 4,
+          "nkv": 1,
+          "q_lengths": [
+            66
+          ]
+        },
+        "size_stratum": 0,
+        "source_rows": {
+          "NVIDIA A100-SXM4-80GB": {
+            "data_rows_1based": [
+              702
+            ],
+            "path": "pipeweave/dataset/attn_test.csv"
+          },
+          "NVIDIA A40": {
+            "data_rows_1based": [
+              3701
+            ],
+            "path": "pipeweave/dataset/attn_test.csv"
+          }
+        }
+      }
+    ]
+  },
+  "source": {
+    "campaign": "memory_pressure_h100_20261020/smoke",
+    "scope": "Measured BF16 paged attention operator and associated read/copy probes. Subset of the original run.",
+    "sha256": {
+      "config.json": "3465eee9fbc3b1eb5e0ff4550189b0ae68282efabd4e51645b854a666c199d8c",
+      "manifest.json": "912fd3b727620ab0deb98bdd71d47d6edcbeeaf5db8b146527b3c11c9d24ebf6"
+    }
+  }
+}

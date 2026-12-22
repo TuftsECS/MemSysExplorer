@@ -51,6 +51,20 @@ class Config:
     def get(self, key, default=None):
         return get_deep(self.c, key, default)
 
+    def evaluate_model(self):
+        """Dispatch a standalone model request without legacy collection defaults."""
+        if set(self.c) != {"model"} or not isinstance(self.c["model"], dict):
+            raise ValueError("Use a standalone model mapping without collection settings")
+        options = self.c["model"].copy()
+        kind = options.pop("type", None)
+        if kind == "cpu_analytical":
+            from .model_cpu import evaluate
+        elif kind == "gpu_stressor":
+            from .model_gpu import evaluate
+        else:
+            raise ValueError("Expected model.type cpu_analytical or gpu_stressor")
+        return evaluate(options)
+
     def check(self):
         ctx = Context()
         for check in checks:

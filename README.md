@@ -1,72 +1,104 @@
-# MemSysExplorer: Overview
+# MemSysExplorer
 
-This repository contains source code and datasets for the MemSysExplorer project, supported by [NSF CIRC Award #2346435](https://www.nsf.gov/awardsearch/showAward?AWD_ID=2346435&HistoricalAwards=false). 
-MemSysExplorer will provide a cross-community design space exploration and evaluation framework offering researchers the capability of providing design inputs and simulating the resulting memory system solutions at different levels of the design stack, which are broadly defined as 1) application design space, 2) system design space, and 3) technology design space. 
-Users can configure each level independently and evaluate the holistic impact of specific design optimizations. 
-The framework's flexibility in generating a large variety of design solutions is supplemented by an integrated web-based data visualization tool to simplify the result navigation and filter to identify optimal design points.
+**MemSysExplorer (MSX)** helps researchers evaluate how application behavior, system settings, and memory technology affect performance, energy, and area.
 
-***Stay tuned with updates, explore example data, and get in touch with our team via our [MSX webpage](https://msx.ece.tufts.edu/).***
+## Key Components
 
-## Contents
+1. **[Workload Profilers](apps/profilers/README.md)**
+   Collect memory access patterns with Sniper, Perf, DynamoRIO, Nsight Compute, or NVBit.
 
-Our initial release (June 2025) contains the following components and features. Please navigate to each subdirectory for additional documentation, description, and materials for how to get started, and check back often for updates and additional features.
+2. **[GPU Stressors](apps/stressors/README.md)**
+   Measure how an operator's latency changes as a second CUDA workload increases memory pressure.
 
-- **`apps`**: provides a configurable user interface and infrastructure for conducting workload characterization across different styles of workload profiling tools to extract memory access characteristics (dynamic binary instrumentation, architectural simulator, and hardware performance counters) and across multiple target hardware platforms (multiple memory hierarchy levels in both CPU and NVIDIA GPU systems)
-- **`dataviz`**: source code, tutorials, and example data for the interactive data visualizations (which are also deployed on the project website), for users to be able to easily and clearly explore, filter, and refine data collected using MemSysExplorer
-- **`tech`**: source code for two distinct components are provided;
-	- `ArrayCharacterization` extends features of prior tools to conduct memory array design exploration and characterization for a wide range of technology options (i.e., provided memory cell properties and design constraints, how will a memory array perform in terms of power, area, and performance)
-	- `msxFI` provides a standalone user interface for conducting fault injection and resilience studies across a range of memory technologies, fault models, and target applications
-- **End-to-End Pipeline**: `run.py` interfaces with the `apps` and `tech` components to model latency, energy, and power for a given combination of workload, system, and technology parameters. The following files and directories make up the pipeline:
-	- **`run.py`**: main entry point — parses the config file, orchestrates profiling, array characterization, and the analytical model, and writes all outputs
-	- **`run_src/`**: supporting modules used by `run.py`, including the profiler and NVSim interfaces (`interfaces.py`), the analytical model (`model.py`), and shared utility functions (`utils.py`)
-	- **`configs/`**: example and user-provided YAML config files for driving pipeline runs — see `configs/README.md` for a full breakdown of what is available and how to structure your own
-	- **`results/`**: pipeline run outputs, automatically organized by run — see `results/README.md` for a full breakdown of the directory structure and output files
+3. **[Memory Technology](tech/README.md)**
+   Explore array area, latency, and energy with ArrayCharacterization. Use msxFI for fault injection and resilience studies.
+
+4. **[Analytical Models](run_src/)**
+   Combine access counts with technology costs or predict CPU runtime and cache energy from a baseline profile.
+
+5. **[Data Visualization](dataviz/README.md)**
+   Explore and filter design results using the interactive visualization tools.
+
+---
+
+## Getting Started
+
+Run the commands from the repository root with Python 3.10 or later.
+
+```bash
+python3 -m pip install -r run_src/requirements.txt
+```
+
+> Both examples print JSON and run without a simulator or GPU. The GPU example uses recorded H100 measurements. The CPU example uses a measured CPU2026 baseline and illustrative SRAM properties.
+
+### Example 1. Analyze GPU Memory Pressure
+
+```bash
+python3 run.py -c configs/gpu_stressor/analysis.yaml
+```
+
+* Compare FlashInfer paged attention on an NVIDIA H100 at three memory pressure levels.
+* At one stressor block per SM, median latency rose from 17.696 to 219.552 µs, or **12.41×** the pressure-off latency.
+* To collect your own measurements, follow the [GPU stressor workflow](apps/stressors/README.md#running-the-gpu-stressor).
+
+### Example 2. Predict CPU Runtime and Cache Energy
+
+```bash
+python3 run.py -c configs/cpu_prediction/example.yaml
+```
+
+* Edit [example.yaml](configs/cpu_prediction/example.yaml) to select a dataset and short workload name, such as `cpu2026` and `fotonik3d`.
+* Compare predicted runtime with the baseline for each matching sample. Add SRAM access energies and leakage power to estimate cache energy and energy–delay product (EDP).
+* See [CPU prediction](configs/cpu_prediction/README.md) for optional suite and sample filters and [datasets](run_src/datasets/README.md) for available workloads and units.
 
 ---
 
 ## End-to-End Pipeline
 
-The end-to-end script `run.py` ties together the `apps` and `tech` components and computes workload-level latency, energy, and power for a given combination of workload, system configuration, and memory technology. For details on each component individually, refer to their respective subdirectory READMEs.
+Use the [pipeline configuration guide](configs/README.md) to combine profiling and array characterization. Install pandas and follow the [application](apps/README.md) and [technology](tech/README.md) setup instructions for your selected tools.
 
-Run the script using the command:
+### Example Configuration
+
+The following example reuses existing Sniper and array results.
 
 ```bash
-python3 run.py --config /path/to/config.yaml
+python3 -m pip install pandas
+python3 run.py -c configs/sniper_run_config_existing/sniper_existing_run.yaml
 ```
 
-All required binaries (NVSim, Sniper, DynamoRIO) are built automatically if not already present — no manual build step is needed before running.
+A pipeline configuration contains three sections.
 
----
+* **`system`** defines the design target, capacity, word width, and optimization target. Supply multiple capacities for a sweep. System settings take precedence over overlapping technology settings.
+* **`apps`** selects a profiler or a saved workload profile. For example, use Sniper for a cache study or DynamoRIO for a RAM study.
+* **`tech`** selects new array characterizations or existing result files. Match the capacity and optimization target to the system configuration.
 
-### Configuration File
+[The access-cost model](run_src/model.py) combines access counts with per-access latency, dynamic energy, and leakage power. The [results directory](results/README.md) contains a numbered folder for each pipeline run.
 
-Every run is driven by a single YAML config file with three required top-level sections: `system`, `apps`, and `tech`. For a full breakdown of all fields, options, and example configs, see `configs/README.md`.
-
-- **`system`** defines the memory design target, capacity, word width, and optimization target. It also controls capacity sweeps across multiple values in a single run. System values take precedence over any overlapping fields in a tech config.
-- **`apps`** controls workload profiling — either launching a new profiling run with Sniper or DynamoRIO, or pointing the pipeline at output from a previous run. The profiler chosen must be compatible with the design target (Sniper → cache, DynamoRIO → RAM).
-- **`tech`** controls array characterization via NVSim — either running new characterizations from a tech config file or directory, or reusing existing NVSim result files. When reusing existing results, the pipeline validates that the stored capacity and optimization target match your system config.
-
----
-
-### Analytical Model
-
-Once profiling and array characterization are complete, the analytical model (`run_src/model.py`) combines the workload access counts from `apps` with the per-access latency, energy, and leakage values from `tech` to compute workload-level totals. For more detail on the underlying functions, see `run_src/`.
-
----
-
-### Output
-
-Each run produces a directory under `results/` that is automatically numbered so previous runs are never overwritten:
-
-```
+```text
 results/<config_name>_<N>/
-├── apps_output/        # pattern config JSONs from profiling
-├── tech_output/        # NVSim result YAMLs from array characterization
-└── model_output/       # final results CSV
+├── apps_output/     # New profiler outputs, when requested
+├── tech_output/     # New array results, when requested
+└── model_output/    # CSV by workload, memory technology, and capacity
 ```
 
-The final CSV at `model_output/<config_name>_results.csv` contains one row per workload × memory technology × capacity combination. For a full breakdown of output columns and how to interpret result files, see `results/README.md`.
+> Use a standalone `model` section for the two offline examples above. Keep it separate from the three-section pipeline configuration.
 
 ---
 
-Send us any issues or suggestions!
+## Testing
+
+Run the offline CPU and GPU tests from the repository root.
+
+```bash
+python3 -B -m unittest discover -s testing -p 'test_*.py'
+```
+
+---
+
+## Further Reading
+
+* [Profiler development](apps/profilers/README.md) covers interfaces and registration.
+* [GPU stressors](apps/stressors/README.md) covers workload selection, CUDA setup, and result interpretation.
+* [MSX project website](https://msx.ece.tufts.edu/) provides updates, example data, and contact information.
+
+This project is supported by [NSF CIRC Award #2346435](https://www.nsf.gov/awardsearch/showAward?AWD_ID=2346435&HistoricalAwards=false).

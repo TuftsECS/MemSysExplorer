@@ -1,0 +1,38 @@
+# Synthetic 16 MiB baseline and SRAM organization, for interface testing only.
+model:
+  type: cpu_analytical
+  baseline:
+    family: example
+    read_cycles: 5
+    write_cycles: 3
+    capacity_KiB: 16384
+    frequency_GHz: 2.2
+    counters:
+      performance_model.instruction_count: 100000000
+      performance_model.elapsed_time: 50000000000000
+      L3.loads: 1100000
+      L3.stores: 320000
+      L3.load-misses: 100000
+      L3.store-misses: 20000
+      L2.evict-M: 90000
+      L2.evict-O: 0
+      dram.reads: 120000
+      dram.writes: 30000
+      rob_timer.stores-count: 6000000
+      rob_timer.stores-latency: 12000000000000
+      rob_timer.outstandingLongLatencyInsns: 8000000
+      rob_timer.outstandingLongLatencyCycles: 2000000
+      rob_timer.cpiDataCacheL3: 5000000000000
+      rob_timer.store_queue.no-free-slots: 1000
+      rob_timer.store_queue.total-delay: 4000000000000
+  targets:
+    - {read_cycles: 5, write_cycles: 3}
+    - read_ns: 3.5
+      write_ns: 4
+      capacity_KiB: 16384
+      read_energy_pJ: 40
+      write_energy_pJ: 50
+      tag_read_pJ: 5
+      tag_write_pJ: 6
+      total_leakage_mW: 25
+      total_area_mm2: 4.2

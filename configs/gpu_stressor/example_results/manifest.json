@@ -1,0 +1,833 @@
+{
+  "config_sha256": "a2ade3fa00d2d5e9e7e4730b41dc9cc222b8d6071e2052c69c866c01faa1dd38",
+  "points": {
+    "pressure_0.5.session1.calibration": {
+      "kind": "calibration",
+      "blocks_per_sm": 0.5,
+      "session": 1,
+      "state": "done",
+      "result": {
+        "state": "done",
+        "protocol": "green_context_target_stream_event_median_v1",
+        "request_sha256": "bf1e4da2bc8da84d1857a1d563620e69590f2e9a87d144712ea3faeda36186a2",
+        "started_at_utc": "2026-10-20T12:07:37.903001+00:00",
+        "finished_at_utc": "2026-10-20T12:07:37.991016+00:00",
+        "probes": {
+          "copy": {
+            "bandwidth_GB_s": 475.1272035529778,
+            "footprint_mib": 256
+          },
+          "read": {
+            "bandwidth_GB_s": 351.25232722394475,
+            "footprint_mib": 256
+          }
+        }
+      }
+    },
+    "pressure_0.5.session1.fa2_paged-b48f26608cfcb21f8cbb": {
+      "kind": "operator",
+      "blocks_per_sm": 0.5,
+      "session": 1,
+      "state": "done",
+      "case_id": "fa2_paged-b48f26608cfcb21f8cbb",
+      "result": {
+        "state": "done",
+        "protocol": "green_context_target_stream_event_median_v1",
+        "request_sha256": "2822d0924ce470f5c0332c631888e38cc0a6d24a3063f68043d3ad1ba76c0df4",
+        "started_at_utc": "2026-10-20T12:07:57.024066+00:00",
+        "finished_at_utc": "2026-10-20T12:07:57.558882+00:00",
+        "measured_us": 87.8399983048439,
+        "samples_us": [
+          77.66400277614594,
+          105.24799674749374,
+          88.03199976682663,
+          86.94399893283844,
+          87.23200112581253,
+          83.3280012011528,
+          95.16800194978714,
+          96.54399752616882,
+          132.28799402713776,
+          76.09599828720093,
+          84.28800106048584,
+          92.3520028591156,
+          104.51199859380722,
+          92.73599833250046,
+          77.31200009584427,
+          84.86399799585342,
+          86.36800199747086,
+          93.82399916648865,
+          87.8399983048439,
+          80.9599980711937,
+          92.0960009098053,
+          86.40000224113464,
+          100.28800368309021,
+          115.26399850845337,
+          57.151999324560165
+        ],
+        "case_sha256": "85a818b35a71b0f0b04d426cae5793a0510dcaa5afe5171a79f07cfaaa115483",
+        "correctness": {
+          "after": {
+            "atol": 0.02,
+            "elements_checked": 16896,
+            "elements_failed": 0,
+            "max_absolute_error": 0.0020848512649536133,
+            "passed": true,
+            "rtol": 0.02
+          },
+          "before": {
+            "atol": 0.02,
+            "elements_checked": 16896,
+            "elements_failed": 0,
+            "max_absolute_error": 0.0020848512649536133,
+            "passed": true,
+            "rtol": 0.02
+          },
+          "passed": true
+        },
+        "effective_warmup_invocations": 10,
+        "pressure": {
+          "enabled": true,
+          "coverage": "pressure active before and after each synchronized target sample",
+          "requested_blocks": 34,
+          "requested_blocks_per_stressor_sm": 0.5
+        }
+      }
+    },
+    "pressure_0.5.session2.calibration": {
+      "kind": "calibration",
+      "blocks_per_sm": 0.5,
+      "session": 2,
+      "state": "done",
+      "result": {
+        "state": "done",
+        "protocol": "green_context_target_stream_event_median_v1",
+        "request_sha256": "7bcec946b958768d512e95e71d21dbb4ffc269a9ff10df3268d4a7d0c7049096",
+        "started_at_utc": "2026-10-20T12:09:09.903782+00:00",
+        "finished_at_utc": "2026-10-20T12:09:09.992880+00:00",
+        "probes": {
+          "copy": {
+            "bandwidth_GB_s": 474.5090572877854,
+            "footprint_mib": 256
+          },
+          "read": {
+            "bandwidth_GB_s": 353.74073850654696,
+            "footprint_mib": 256
+          }
+        }
+      }
+    },
+    "pressure_0.5.session2.fa2_paged-b48f26608cfcb21f8cbb": {
+      "kind": "operator",
+      "blocks_per_sm": 0.5,
+      "session": 2,
+      "state": "done",
+      "case_id": "fa2_paged-b48f26608cfcb21f8cbb",
+      "result": {
+        "state": "done",
+        "protocol": "green_context_target_stream_event_median_v1",
+        "request_sha256": "8a7f9b97e593bd1cc3510ccdb4cd8d34312d12e1a0b78cb668527b11642f9fd5",
+        "started_at_utc": "2026-10-20T12:09:11.847841+00:00",
+        "finished_at_utc": "2026-10-20T12:09:12.380572+00:00",
+        "measured_us": 79.99999821186066,
+        "samples_us": [
+          135.903999209404,
+          69.47200000286102,
+          91.96799993515015,
+          92.0960009098053,
+          92.67199784517288,
+          79.99999821186066,
+          84.28800106048584,
+          68.38399916887283,
+          82.17599987983704,
+          86.97599917650223,
+          61.43999844789505,
+          70.43199986219406,
+          100.00000149011612,
+          60.32000109553337,
+          99.39199686050415,
+          75.26399940252304,
+          122.14399874210358,
+          64.41599875688553,
+          67.26399809122086,
+          65.08799642324448,
+          61.59999966621399,
+          55.36000058054924,
+          81.28000050783157,
+          76.1599987745285,
+          108.92800241708755
+        ],
+        "case_sha256": "85a818b35a71b0f0b04d426cae5793a0510dcaa5afe5171a79f07cfaaa115483",
+        "correctness": {
+          "after": {
+            "atol": 0.02,
+            "elements_checked": 16896,
+            "elements_failed": 0,
+            "max_absolute_error": 0.0020848512649536133,
+            "passed": true,
+            "rtol": 0.02
+          },
+          "before": {
+            "atol": 0.02,
+            "elements_checked": 16896,
+            "elements_failed": 0,
+            "max_absolute_error": 0.0020848512649536133,
+            "passed": true,
+            "rtol": 0.02
+          },
+          "passed": true
+        },
+        "effective_warmup_invocations": 10,
+        "pressure": {
+          "enabled": true,
+          "coverage": "pressure active before and after each synchronized target sample",
+          "requested_blocks": 34,
+          "requested_blocks_per_stressor_sm": 0.5
+        }
+      }
+    },
+    "pressure_0.5.session3.calibration": {
+      "kind": "calibration",
+      "blocks_per_sm": 0.5,
+      "session": 3,
+      "state": "done",
+      "result": {
+        "state": "done",
+        "protocol": "green_context_target_stream_event_median_v1",
+        "request_sha256": "58a804c6d31efd05fece2e372d57429f0533df426ff37f9fe8a2190a8873f980",
+        "started_at_utc": "2026-10-20T12:10:40.799530+00:00",
+        "finished_at_utc": "2026-10-20T12:10:40.872657+00:00",
+        "probes": {
+          "copy": {
+            "bandwidth_GB_s": 630.8647078150335,
+            "footprint_mib": 256
+          },
+          "read": {
+            "bandwidth_GB_s": 437.47628611107837,
+            "footprint_mib": 256
+          }
+        }
+      }
+    },
+    "pressure_0.5.session3.fa2_paged-b48f26608cfcb21f8cbb": {
+      "kind": "operator",
+      "blocks_per_sm": 0.5,
+      "session": 3,
+      "state": "done",
+      "case_id": "fa2_paged-b48f26608cfcb21f8cbb",
+      "result": {
+        "state": "done",
+        "protocol": "green_context_target_stream_event_median_v1",
+        "request_sha256": "7cf6067be85336a3c8406460c0857c492346c2b7cc3f7ee28008a9c920b49d66",
+        "started_at_utc": "2026-10-20T12:10:47.126353+00:00",
+        "finished_at_utc": "2026-10-20T12:10:47.654168+00:00",
+        "measured_us": 109.76000130176544,
+        "samples_us": [
+          119.23199892044067,
+          112.92800307273865,
+          100.03200173377991,
+          65.43999910354614,
+          102.20800340175629,
+          124.79999661445618,
+          116.31999909877777,
+          99.61599856615067,
+          105.6319996714592,
+          119.9679970741272,
+          84.06399935483932,
+          121.91999703645706,
+          102.01600193977356,
+          96.22400254011154,
+          137.02400028705597,
+          120.51200121641159,
+          114.52800035476685,
+          110.55999994277954,
+          86.56000345945358,
+          90.59199690818787,
+          110.97600311040878,
+          107.10400342941284,
+          105.82400113344193,
+          109.76000130176544,
+          110.6560006737709
+        ],
+        "case_sha256": "85a818b35a71b0f0b04d426cae5793a0510dcaa5afe5171a79f07cfaaa115483",
+        "correctness": {
+          "after": {
+            "atol": 0.02,
+            "elements_checked": 16896,
+            "elements_failed": 0,
+            "max_absolute_error": 0.0020848512649536133,
+            "passed": true,
+            "rtol": 0.02
+          },
+          "before": {
+            "atol": 0.02,
+            "elements_checked": 16896,
+            "elements_failed": 0,
+            "max_absolute_error": 0.0020848512649536133,
+            "passed": true,
+            "rtol": 0.02
+          },
+          "passed": true
+        },
+        "effective_warmup_invocations": 10,
+        "pressure": {
+          "enabled": true,
+          "coverage": "pressure active before and after each synchronized target sample",
+          "requested_blocks": 34,
+          "requested_blocks_per_stressor_sm": 0.5
+        }
+      }
+    },
+    "pressure_0.session1.calibration": {
+      "kind": "calibration",
+      "blocks_per_sm": 0.0,
+      "session": 1,
+      "state": "done",
+      "result": {
+        "state": "done",
+        "protocol": "green_context_target_stream_event_median_v1",
+        "request_sha256": "e3086d1ba119f69bf19cacc7ab551bc5190e2396161334b8095215c1645e6ead",
+        "started_at_utc": "2026-10-20T12:07:07.965587+00:00",
+        "finished_at_utc": "2026-10-20T12:07:07.999372+00:00",
+        "probes": {
+          "copy": {
+            "bandwidth_GB_s": 1832.7742423371642,
+            "footprint_mib": 256
+          },
+          "read": {
+            "bandwidth_GB_s": 1275.252091704977,
+            "footprint_mib": 256
+          }
+        }
+      }
+    },
+    "pressure_0.session1.fa2_paged-b48f26608cfcb21f8cbb": {
+      "kind": "operator",
+      "blocks_per_sm": 0.0,
+      "session": 1,
+      "state": "done",
+      "case_id": "fa2_paged-b48f26608cfcb21f8cbb",
+      "result": {
+        "state": "done",
+        "protocol": "green_context_target_stream_event_median_v1",
+        "request_sha256": "3765c6186ef09d775c2cc74c41718230cf0f56316b80f5850fd5bf732f510b53",
+        "started_at_utc": "2026-10-20T12:07:27.100741+00:00",
+        "finished_at_utc": "2026-10-20T12:07:27.630029+00:00",
+        "measured_us": 17.72800087928772,
+        "samples_us": [
+          18.52799952030182,
+          18.719999119639397,
+          18.079999834299088,
+          18.0479995906353,
+          17.88800023496151,
+          20.191999152302742,
+          18.17600056529045,
+          18.144000321626663,
+          17.920000478625298,
+          17.56799966096878,
+          17.535999417304993,
+          17.503999173641205,
+          17.376000061631203,
+          17.823999747633934,
+          16.992000862956047,
+          17.59999990463257,
+          17.503999173641205,
+          17.44000054895878,
+          17.503999173641205,
+          17.72800087928772,
+          17.56799966096878,
+          17.27999933063984,
+          18.015999346971512,
+          18.49599927663803,
+          17.503999173641205
+        ],
+        "case_sha256": "85a818b35a71b0f0b04d426cae5793a0510dcaa5afe5171a79f07cfaaa115483",
+        "correctness": {
+          "after": {
+            "atol": 0.02,
+            "elements_checked": 16896,
+            "elements_failed": 0,
+            "max_absolute_error": 0.0020848512649536133,
+            "passed": true,
+            "rtol": 0.02
+          },
+          "before": {
+            "atol": 0.02,
+            "elements_checked": 16896,
+            "elements_failed": 0,
+            "max_absolute_error": 0.0020848512649536133,
+            "passed": true,
+            "rtol": 0.02
+          },
+          "passed": true
+        },
+        "effective_warmup_invocations": 10,
+        "pressure": {
+          "enabled": false,
+          "coverage": "pressure off, unchanged target SM allocation",
+          "requested_blocks": 0,
+          "requested_blocks_per_stressor_sm": 0.0
+        }
+      }
+    },
+    "pressure_0.session2.calibration": {
+      "kind": "calibration",
+      "blocks_per_sm": 0.0,
+      "session": 2,
+      "state": "done",
+      "result": {
+        "state": "done",
+        "protocol": "green_context_target_stream_event_median_v1",
+        "request_sha256": "1221d7e7ed2d5e0634e3141d37ed3f2d58a849be25484f26a0970cb76ec2e369",
+        "started_at_utc": "2026-10-20T12:09:40.095996+00:00",
+        "finished_at_utc": "2026-10-20T12:09:40.129675+00:00",
+        "probes": {
+          "copy": {
+            "bandwidth_GB_s": 1831.3738394920804,
+            "footprint_mib": 256
+          },
+          "read": {
+            "bandwidth_GB_s": 1269.6546501205478,
+            "footprint_mib": 256
+          }
+        }
+      }
+    },
+    "pressure_0.session2.fa2_paged-b48f26608cfcb21f8cbb": {
+      "kind": "operator",
+      "blocks_per_sm": 0.0,
+      "session": 2,
+      "state": "done",
+      "case_id": "fa2_paged-b48f26608cfcb21f8cbb",
+      "result": {
+        "state": "done",
+        "protocol": "green_context_target_stream_event_median_v1",
+        "request_sha256": "52f794d4b24256074fd9aa487d6d0193869eca4c90610c30a9708eeb490e2065",
+        "started_at_utc": "2026-10-20T12:09:41.997834+00:00",
+        "finished_at_utc": "2026-10-20T12:09:42.522865+00:00",
+        "measured_us": 17.56799966096878,
+        "samples_us": [
+          19.26399953663349,
+          19.007999449968338,
+          18.848000094294548,
+          19.807999953627586,
+          18.624000251293182,
+          19.648000597953796,
+          17.88800023496151,
+          18.112000077962875,
+          17.791999503970146,
+          17.376000061631203,
+          17.855999991297722,
+          18.015999346971512,
+          17.472000792622566,
+          17.56799966096878,
+          16.896000131964684,
+          17.472000792622566,
+          17.503999173641205,
+          17.472000792622566,
+          17.376000061631203,
+          17.343999817967415,
+          17.376000061631203,
+          17.823999747633934,
+          17.24799908697605,
+          17.503999173641205,
+          17.311999574303627
+        ],
+        "case_sha256": "85a818b35a71b0f0b04d426cae5793a0510dcaa5afe5171a79f07cfaaa115483",
+        "correctness": {
+          "after": {
+            "atol": 0.02,
+            "elements_checked": 16896,
+            "elements_failed": 0,
+            "max_absolute_error": 0.0020848512649536133,
+            "passed": true,
+            "rtol": 0.02
+          },
+          "before": {
+            "atol": 0.02,
+            "elements_checked": 16896,
+            "elements_failed": 0,
+            "max_absolute_error": 0.0020848512649536133,
+            "passed": true,
+            "rtol": 0.02
+          },
+          "passed": true
+        },
+        "effective_warmup_invocations": 10,
+        "pressure": {
+          "enabled": false,
+          "coverage": "pressure off, unchanged target SM allocation",
+          "requested_blocks": 0,
+          "requested_blocks_per_stressor_sm": 0.0
+        }
+      }
+    },
+    "pressure_0.session3.calibration": {
+      "kind": "calibration",
+      "blocks_per_sm": 0.0,
+      "session": 3,
+      "state": "done",
+      "result": {
+        "state": "done",
+        "protocol": "green_context_target_stream_event_median_v1",
+        "request_sha256": "79f567d3f44d6193b4410288790af792affb92c80a30ec59fe863847e802e015",
+        "started_at_utc": "2026-10-20T12:10:10.546931+00:00",
+        "finished_at_utc": "2026-10-20T12:10:10.580391+00:00",
+        "probes": {
+          "copy": {
+            "bandwidth_GB_s": 1834.176975273673,
+            "footprint_mib": 256
+          },
+          "read": {
+            "bandwidth_GB_s": 1273.3163572989145,
+            "footprint_mib": 256
+          }
+        }
+      }
+    },
+    "pressure_0.session3.fa2_paged-b48f26608cfcb21f8cbb": {
+      "kind": "operator",
+      "blocks_per_sm": 0.0,
+      "session": 3,
+      "state": "done",
+      "case_id": "fa2_paged-b48f26608cfcb21f8cbb",
+      "result": {
+        "state": "done",
+        "protocol": "green_context_target_stream_event_median_v1",
+        "request_sha256": "488c9b0c521ef01bc9a1036a39a0e00963757cbfe476e1d33ca03180d3f31676",
+        "started_at_utc": "2026-10-20T12:10:16.565384+00:00",
+        "finished_at_utc": "2026-10-20T12:10:17.089148+00:00",
+        "measured_us": 17.696000635623932,
+        "samples_us": [
+          18.464000895619392,
+          19.840000197291374,
+          18.112000077962875,
+          18.239999189972878,
+          17.59999990463257,
+          19.90400068461895,
+          18.912000581622124,
+          18.36800016462803,
+          18.079999834299088,
+          17.696000635623932,
+          17.59999990463257,
+          18.303999677300453,
+          17.72800087928772,
+          17.88800023496151,
+          17.311999574303627,
+          17.44000054895878,
+          17.535999417304993,
+          17.40800030529499,
+          17.56799966096878,
+          17.56799966096878,
+          17.503999173641205,
+          17.983999103307724,
+          17.664000391960144,
+          17.664000391960144,
+          17.696000635623932
+        ],
+        "case_sha256": "85a818b35a71b0f0b04d426cae5793a0510dcaa5afe5171a79f07cfaaa115483",
+        "correctness": {
+          "after": {
+            "atol": 0.02,
+            "elements_checked": 16896,
+            "elements_failed": 0,
+            "max_absolute_error": 0.0020848512649536133,
+            "passed": true,
+            "rtol": 0.02
+          },
+          "before": {
+            "atol": 0.02,
+            "elements_checked": 16896,
+            "elements_failed": 0,
+            "max_absolute_error": 0.0020848512649536133,
+            "passed": true,
+            "rtol": 0.02
+          },
+          "passed": true
+        },
+        "effective_warmup_invocations": 10,
+        "pressure": {
+          "enabled": false,
+          "coverage": "pressure off, unchanged target SM allocation",
+          "requested_blocks": 0,
+          "requested_blocks_per_stressor_sm": 0.0
+        }
+      }
+    },
+    "pressure_1.session1.calibration": {
+      "kind": "calibration",
+      "blocks_per_sm": 1.0,
+      "session": 1,
+      "state": "done",
+      "result": {
+        "state": "done",
+        "protocol": "green_context_target_stream_event_median_v1",
+        "request_sha256": "927ee8565444d53cbccd726105164caa40fd76379df50478d69e6999be4f0046",
+        "started_at_utc": "2026-10-20T12:08:08.258670+00:00",
+        "finished_at_utc": "2026-10-20T12:08:08.470492+00:00",
+        "probes": {
+          "copy": {
+            "bandwidth_GB_s": 165.4508874073663,
+            "footprint_mib": 256
+          },
+          "read": {
+            "bandwidth_GB_s": 133.9626616490799,
+            "footprint_mib": 256
+          }
+        }
+      }
+    },
+    "pressure_1.session1.fa2_paged-b48f26608cfcb21f8cbb": {
+      "kind": "operator",
+      "blocks_per_sm": 1.0,
+      "session": 1,
+      "state": "done",
+      "case_id": "fa2_paged-b48f26608cfcb21f8cbb",
+      "result": {
+        "state": "done",
+        "protocol": "green_context_target_stream_event_median_v1",
+        "request_sha256": "c6a84a54160e231ac4c6904d2d18da087b3f24ff77fe4cf577b9741c3df96e7a",
+        "started_at_utc": "2026-10-20T12:08:27.889116+00:00",
+        "finished_at_utc": "2026-10-20T12:08:28.429691+00:00",
+        "measured_us": 223.80800545215607,
+        "samples_us": [
+          228.67199778556824,
+          209.75999534130096,
+          174.84800517559052,
+          227.39200294017792,
+          233.3119958639145,
+          192.60799884796143,
+          232.89600014686584,
+          222.04799950122833,
+          192.28799641132355,
+          235.52000522613525,
+          245.728000998497,
+          224.16000068187714,
+          258.39999318122864,
+          221.02400660514832,
+          229.18400168418884,
+          171.77599668502808,
+          223.23200106620789,
+          187.26399540901184,
+          235.77600717544556,
+          236.41599714756012,
+          223.80800545215607,
+          220.70400416851044,
+          229.91999983787537,
+          181.08800053596497,
+          223.07200729846954
+        ],
+        "case_sha256": "85a818b35a71b0f0b04d426cae5793a0510dcaa5afe5171a79f07cfaaa115483",
+        "correctness": {
+          "after": {
+            "atol": 0.02,
+            "elements_checked": 16896,
+            "elements_failed": 0,
+            "max_absolute_error": 0.0020848512649536133,
+            "passed": true,
+            "rtol": 0.02
+          },
+          "before": {
+            "atol": 0.02,
+            "elements_checked": 16896,
+            "elements_failed": 0,
+            "max_absolute_error": 0.0020848512649536133,
+            "passed": true,
+            "rtol": 0.02
+          },
+          "passed": true
+        },
+        "effective_warmup_invocations": 10,
+        "pressure": {
+          "enabled": true,
+          "coverage": "pressure active before and after each synchronized target sample",
+          "requested_blocks": 68,
+          "requested_blocks_per_stressor_sm": 1.0
+        }
+      }
+    },
+    "pressure_1.session2.calibration": {
+      "kind": "calibration",
+      "blocks_per_sm": 1.0,
+      "session": 2,
+      "state": "done",
+      "result": {
+        "state": "done",
+        "protocol": "green_context_target_stream_event_median_v1",
+        "request_sha256": "77a2e6c80513fe73cc193848834d45198f420b72fcce58f357256e342baab17d",
+        "started_at_utc": "2026-10-20T12:08:38.979691+00:00",
+        "finished_at_utc": "2026-10-20T12:08:39.168586+00:00",
+        "probes": {
+          "copy": {
+            "bandwidth_GB_s": 187.31888273862324,
+            "footprint_mib": 256
+          },
+          "read": {
+            "bandwidth_GB_s": 153.86859585876613,
+            "footprint_mib": 256
+          }
+        }
+      }
+    },
+    "pressure_1.session2.fa2_paged-b48f26608cfcb21f8cbb": {
+      "kind": "operator",
+      "blocks_per_sm": 1.0,
+      "session": 2,
+      "state": "done",
+      "case_id": "fa2_paged-b48f26608cfcb21f8cbb",
+      "result": {
+        "state": "done",
+        "protocol": "green_context_target_stream_event_median_v1",
+        "request_sha256": "b200c03e1bbc6f718ed2417209b1b90a54053b27b14e015e553bf56ee89a880e",
+        "started_at_utc": "2026-10-20T12:08:40.990933+00:00",
+        "finished_at_utc": "2026-10-20T12:08:41.533167+00:00",
+        "measured_us": 219.55199539661407,
+        "samples_us": [
+          191.48799777030945,
+          163.35999965667725,
+          238.91200125217438,
+          180.35200238227844,
+          167.87199676036835,
+          245.15199661254883,
+          175.26400089263916,
+          318.4959888458252,
+          270.7839906215668,
+          237.7600073814392,
+          182.46400356292725,
+          232.7679991722107,
+          234.0800017118454,
+          253.56799364089966,
+          310.07999181747437,
+          181.47200345993042,
+          262.4639868736267,
+          209.85600352287292,
+          227.1679937839508,
+          219.26400065422058,
+          266.30398631095886,
+          198.17599654197693,
+          219.55199539661407,
+          187.19999492168427,
+          205.31199872493744
+        ],
+        "case_sha256": "85a818b35a71b0f0b04d426cae5793a0510dcaa5afe5171a79f07cfaaa115483",
+        "correctness": {
+          "after": {
+            "atol": 0.02,
+            "elements_checked": 16896,
+            "elements_failed": 0,
+            "max_absolute_error": 0.0020848512649536133,
+            "passed": true,
+            "rtol": 0.02
+          },
+          "before": {
+            "atol": 0.02,
+            "elements_checked": 16896,
+            "elements_failed": 0,
+            "max_absolute_error": 0.0020848512649536133,
+            "passed": true,
+            "rtol": 0.02
+          },
+          "passed": true
+        },
+        "effective_warmup_invocations": 10,
+        "pressure": {
+          "enabled": true,
+          "coverage": "pressure active before and after each synchronized target sample",
+          "requested_blocks": 68,
+          "requested_blocks_per_stressor_sm": 1.0
+        }
+      }
+    },
+    "pressure_1.session3.calibration": {
+      "kind": "calibration",
+      "blocks_per_sm": 1.0,
+      "session": 3,
+      "state": "done",
+      "result": {
+        "state": "done",
+        "protocol": "green_context_target_stream_event_median_v1",
+        "request_sha256": "c2e506671de00c5c1019b1eba674b17a04ccffeda313926dcd526cdf1d9400a3",
+        "started_at_utc": "2026-10-20T12:11:11.760538+00:00",
+        "finished_at_utc": "2026-10-20T12:11:11.948512+00:00",
+        "probes": {
+          "copy": {
+            "bandwidth_GB_s": 188.53558324215487,
+            "footprint_mib": 256
+          },
+          "read": {
+            "bandwidth_GB_s": 155.53757921571065,
+            "footprint_mib": 256
+          }
+        }
+      }
+    },
+    "pressure_1.session3.fa2_paged-b48f26608cfcb21f8cbb": {
+      "kind": "operator",
+      "blocks_per_sm": 1.0,
+      "session": 3,
+      "state": "done",
+      "case_id": "fa2_paged-b48f26608cfcb21f8cbb",
+      "result": {
+        "state": "done",
+        "protocol": "green_context_target_stream_event_median_v1",
+        "request_sha256": "79a1628df9c41af59fc6d335c31be5431d570bf4474ae0532aed452b9a5babcf",
+        "started_at_utc": "2026-10-20T12:11:18.146458+00:00",
+        "finished_at_utc": "2026-10-20T12:11:18.684808+00:00",
+        "measured_us": 184.67199802398682,
+        "samples_us": [
+          179.00800704956055,
+          193.40799748897552,
+          214.81600403785706,
+          160.47999262809753,
+          192.89599359035492,
+          248.89600276947021,
+          183.96799266338348,
+          177.3120015859604,
+          208.639994263649,
+          177.824005484581,
+          184.03199315071106,
+          213.4079933166504,
+          225.18399357795715,
+          178.847998380661,
+          184.67199802398682,
+          177.91999876499176,
+          162.75200247764587,
+          188.35200369358063,
+          164.48000073432922,
+          188.89600038528442,
+          192.73599982261658,
+          221.44000232219696,
+          157.27999806404114,
+          201.47199928760529,
+          179.07199263572693
+        ],
+        "case_sha256": "85a818b35a71b0f0b04d426cae5793a0510dcaa5afe5171a79f07cfaaa115483",
+        "correctness": {
+          "after": {
+            "atol": 0.02,
+            "elements_checked": 16896,
+            "elements_failed": 0,
+            "max_absolute_error": 0.0020848512649536133,
+            "passed": true,
+            "rtol": 0.02
+          },
+          "before": {
+            "atol": 0.02,
+            "elements_checked": 16896,
+            "elements_failed": 0,
+            "max_absolute_error": 0.0020848512649536133,
+            "passed": true,
+            "rtol": 0.02
+          },
+          "passed": true
+        },
+        "effective_warmup_invocations": 10,
+        "pressure": {
+          "enabled": true,
+          "coverage": "pressure active before and after each synchronized target sample",
+          "requested_blocks": 68,
+          "requested_blocks_per_stressor_sm": 1.0
+        }
+      }
+    }
+  }
+}

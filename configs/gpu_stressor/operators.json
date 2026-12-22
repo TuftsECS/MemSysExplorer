@@ -1,0 +1,58 @@
+{
+  "cases": [
+    {
+      "case_id": "fa2_paged-b48f26608cfcb21f8cbb",
+      "cohort": "primary",
+      "dtype": "bfloat16",
+      "family": "fa2_paged",
+      "input_generation": "CPU torch.Generator manual_seed; randn float32 then cast; save input hashes",
+      "input_seed": 1652757822,
+      "operator": "attn",
+      "settings": {
+        "backend": "fa2",
+        "causal": true,
+        "causal_alignment": "bottom-right",
+        "implementation": "FlashInfer batch prefill wrapper for the selected KV layout",
+        "kv_layout": "NHD",
+        "kv_storage": "paged",
+        "logits_soft_cap": 0.0,
+        "page_size_tokens": 16,
+        "paged_allocation": "request order; sequential page IDs; unused page slots zero",
+        "pos_encoding_mode": "NONE",
+        "return_lse": false,
+        "softmax_scale": "1/sqrt(hd)",
+        "split_policy": "library default; record observed launches",
+        "use_cuda_graph": false,
+        "use_fp16_qk_reduction": false,
+        "window_left": -1
+      },
+      "shape": {
+        "bs": 1,
+        "hd": 64,
+        "kv_lengths": [
+          122
+        ],
+        "nh": 4,
+        "nkv": 1,
+        "q_lengths": [
+          66
+        ]
+      },
+      "size_stratum": 0,
+      "source_rows": {
+        "NVIDIA A100-SXM4-80GB": {
+          "data_rows_1based": [
+            702
+          ],
+          "path": "pipeweave/dataset/attn_test.csv"
+        },
+        "NVIDIA A40": {
+          "data_rows_1based": [
+            3701
+          ],
+          "path": "pipeweave/dataset/attn_test.csv"
+        }
+      }
+    }
+  ]
+}
